@@ -1,0 +1,1253 @@
+{
+  "version": "1.6.5",
+  "reader_url": "http://127.0.0.1:7728/mcp",
+  "access": {
+    "default": "observe",
+    "modes": [
+      "observe",
+      "assist",
+      "full"
+    ],
+    "note": "observe blocks every non-read tool on both backends; no bypass"
+  },
+  "conflicts": [
+    "set_send",
+    "set_tempo",
+    "transport",
+    "write_automation"
+  ],
+  "routes": {
+    "add_track": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 9 track command ABI fingerprints missing"
+    },
+    "analyze_audio": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "partial_note": "仅传入已有音频文件 'file' 的模式在 N13 可用（已实测 LUFS/峰值正常）；不传 'file' 时会走宿主 renderMix 渲染，因 N13 无 IProjectPluginHost 失败。"
+    },
+    "analyze_audio_file": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "analyze_harmony": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "analyze_song_structure": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "analyze_timing": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "note": "Requires IProjectPluginHost (project plugin); Reader 16 runs insert-only in Nuendo 13, so this tool returns an error.",
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 has no ProjectPluginHost / IProjectPluginHost architecture (verified absent from Nuendo 13 binary)"
+    },
+    "apply_mix_setup": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "audition_sounds": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+    },
+    "audition_takes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "auto_mix_pass": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "automation_gesture": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "bank": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "N13 翻页测试期间宿主崩溃，已禁用 bank 和隐式翻页。全工程只读请用 Reader get_mixer。"
+    },
+    "begin_changes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "bind_new_command": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "capture_mix_setup": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "check_delivery": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "check_mix_against_genre": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "clear_automation": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "compare_reference": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "partial_note": "同时传 'file'（混音文件）与 'reference'（参考文件）的文件对比模式在 N13 可用（已实测）；不传 'file' 而渲染工程区间会因 HostBridge 缺失失败。"
+    },
+    "compare_structure": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "partial_note": "传 'file' 与 'reference' 的文件模式可用（已实测对比成功）；不带 'file' 渲染工程区间的模式因 HostBridge 缺失不可用。"
+    },
+    "compare_to_reference": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "compare_tracks": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "note": "Requires IProjectPluginHost (project plugin); Reader 16 runs insert-only in Nuendo 13, so this tool returns an error.",
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 has no ProjectPluginHost / IProjectPluginHost architecture (verified absent from Nuendo 13 binary)"
+    },
+    "connection_status": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "control_room": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "create_instrument_track": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "create_part": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "create_song_sketch": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "create_track": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "NeoCP create_track 走菜单命令 NRPN（AddTrack/Audio），在 N13 实测返回 created 但工程轨道数保持 97 不变（假阳性）。统一层已拦截该工具，请在 Nuendo 界面手动建轨。"
+    },
+    "cubase_status": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "debug_event": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "debug_inspect": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "debug_runloop": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "debug_windows": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "delete_expression_map": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+    },
+    "diagnostics": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "duplicate_track": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 9 track command ABI fingerprints missing"
+    },
+    "edit_arrangement": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "edit_notes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "edit_time": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "end_changes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "execute_command": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "explore_host_objects": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "export_delivery": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Reader export_delivery 每个交付版本均通过 renderMix→HostBridge 渲染；Nuendo 13 无 IProjectPluginHost，必然失败。"
+    },
+    "export_midi": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "export_midi_file": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "export_mix": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Reader export_mix 必须通过 renderMix→HostBridge ExportMix 渲染（源码与实测确认）；Nuendo 13 无 IProjectPluginHost，任何导出都会在渲染阶段报错。"
+    },
+    "find_host_objects": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "find_similar_sounds": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+    },
+    "fix_resonances": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "follow_chord_track": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "gain_stage_tracks": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "generate_arpeggio": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "generate_bassline": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "generate_chord_progression": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "generate_drum_pattern": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "generate_melody": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "get_arranger": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_articulations": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+    },
+    "get_automation": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_channel_strip": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_chords_and_keys": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_controllers": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_events": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_expression_maps": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+    },
+    "get_inserts": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_markers": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_meters": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_mixer": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_notes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_object_parameters": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_plugin_params": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_recording_setup": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_selected_track_info": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_selection": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_sends": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_session_info": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_track_info": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "get_transport_state": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "humanize_notes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "import_audio": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "import_midi": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "instrument_parameter_bank": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_audio_inputs": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_automation_targets": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_available_plugins": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_changes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_command_categories": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_commands": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_controls": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_genre_profiles": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_plugin_slots": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_plugins": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "list_presets": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+    },
+    "list_tracks": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "listen": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "listen_to_cubase": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "listen_to_meters": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "load_effect": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "load_instrument": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "load_plugin": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "load_preset": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+    },
+    "locators": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Reader locators 处理器固定调用 HostBridge（IProjectPluginHost）的 Locators Get/Set；Nuendo 13 无 project plugin 架构，读写定位器都会失败。请改用 NeoCP 的 set_position 或 transport(go_to_left_locator 等)。"
+    },
+    "map_project_time": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "match_loudness": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "measure_render_variation": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "实测在 Nuendo 13 返回 'Cubase project plugin host not available'（measureVariation→renderMix 依赖 HostBridge）；N13 无 IProjectPluginHost。"
+    },
+    "mixer_overview": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "music_theory": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "nuendo_project": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "play_notes": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "preview_audio": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "partial_note": "只接受 Reader 渲染缓存目录中已有的 render 文件（非缓存 WAV 会被拒绝，已实测），而 N13 当前无法生成新缓存渲染；另：统一层为纯文本返回，media:true 时仅透传文本摘要（含媒体元信息），不透传内联 PNG/WAV content block。"
+    },
+    "produce_song": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "project_action": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "project_overview": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "project_summary": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "quantize_audio": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "quantize_notes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "raw_request": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "raw_request 是纯 HostBridge JSON 透传（直接调用 cubase(a.payload)）；Nuendo 13 无 IProjectPluginHost，任何 payload 都返回 host not available。"
+    },
+    "reconnect": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "record_notes_to_track": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "remove_plugin": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "render_contexts": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "reader_available": false,
+      "unavailable_reason": "实测在 Nuendo 13 返回 'Cubase project plugin host not available'（renderMix→HostBridge 渲染）；N13 无 IProjectPluginHost，渲染前即失败且不改工程状态。"
+    },
+    "revert_changes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "review_mix": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "note": "Requires IProjectPluginHost (project plugin); Reader 16 runs insert-only in Nuendo 13, so this tool returns an error.",
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 has no ProjectPluginHost / IProjectPluginHost architecture (verified absent from Nuendo 13 binary)"
+    },
+    "review_passage": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "partial_note": "action:'status' 状态查询可用（已实测）；后续依赖 renderMix 渲染核对的流程在 N13 无 HostBridge 时无法完成渲染。"
+    },
+    "review_project": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "run_command": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "run_selftest": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "save_project": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "Nuendo 13 下原位保存（copy 非 true）实测会另存 '-02' 新版本并切换当前工程文档路径，随后误报失败。统一层已硬拦截原位保存。请用 save_project(copy=True, path='同目录下尚不存在的新文件名') 另存副本（已实测落盘成功且不切换当前工程；只需 Reader assist 权限，无需 allow 'save'），或在 Nuendo 界面手动 ⌘S。副本路径必须在工程同一目录内。"
+    },
+    "search_commands": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "search_plugins": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "select_track": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_articulations": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+    },
+    "set_automation_mode": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_channel_eq": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_channel_strip": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_control": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_cycle": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_eq_band": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "统一层已拦截 gain_db。NeoCP set_eq_band 传 gain_db 同样走不校验收敛的二分显示逼近，实测 gain_db:3.5 落到 12.0 dB（已用 gain_db:0 还原）。写入后必须用 get_eq_band / Reader 回读确认实际值。"
+    },
+    "set_expression_map": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+    },
+    "set_insert": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_insert_state": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "NeoCP set_insert_state 的 slot 参数是 0–15 零基（传 slot=4 才对应第 5 槽插件）；而 Reader get_inserts 返回的 slot 是 1–16 一基。跨后端混用极易误 bypass 到相邻空槽，请按零基换算并核对返回的插件名。"
+    },
+    "set_instrument": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_instrument_parameter": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_loop_range": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_metronome": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_mixer": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_object_parameter": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_plugin_parameter": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "统一层已拦截 display。NeoCP set_plugin_parameter 用 value（0..1 归一化值）写入可靠；display 字符串写入对部分参数（实测 Sibilance/De-click 相关 Sensitivity）静默无效。请优先传 value，并在写后回读确认。"
+    },
+    "set_plugin_params": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_position": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_pre_filter": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_quantize_grid": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_quick_control": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_recording_setup": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_send": {
+      "backend": "neocp",
+      "reason": "conflict -> NeoCP (official MIDI Remote API, stable write on Nuendo 13)",
+      "aliases": {
+        "nc_set_send": "neocp",
+        "abi_set_send": "reader"
+      },
+      "read_only": false,
+      "partial_note": "统一层已拦截 NeoCP level_db。NeoCP set_send 传 level_db 时走 12 次二分逼近（set_display_target）且不校验收敛，在 N13 显示缓存滞后下实测失真（设 -18 dB 落到 -20.6 dB）。优先传 normalized（0..1 精确归一化值，已实测 0.7890625 精确还原）；写后必须用 get_sends 回读核对。"
+    },
+    "set_sidechain": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_strip_module": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_tempo": {
+      "backend": "neocp",
+      "reason": "conflict -> NeoCP (official MIDI Remote API, stable write on Nuendo 13)",
+      "aliases": {
+        "nc_set_tempo": "neocp",
+        "abi_set_tempo": "reader"
+      },
+      "read_only": false,
+      "partial_note": "NeoCP set_tempo（含 nc_set_tempo）写传输设备的活动速度：固定速度模式下 get_session_info.tempo_bpm 会变，而 Reader project_summary 读 ITempoTrack 速度轨仍显示原值。核对请以 get_session_info / get_transport_state 为准。"
+    },
+    "set_time_signature": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "set_track_pan": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_track_state": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "set_track_volume": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "show_spectrogram": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "sing_melody": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+    },
+    "stop_notes": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "track_operation": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "NeoCP track_operation 的 operation='duplicate' 走菜单命令 NRPN，在 N13 实测返回 done 但工程并未复制轨道（97->97 假阳性）。其他子操作也请在执行后通过 cubase_status 或轨道列表核验真实结果。"
+    },
+    "transcribe_audio": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "transcribe_drums": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "transcribe_polyphonic": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "transfer_groove": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "transform_notes": {
+      "backend": "neocp",
+      "reason": "NeoCP-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "transport": {
+      "backend": "neocp",
+      "reason": "conflict -> NeoCP (official MIDI Remote API, stable write on Nuendo 13)",
+      "aliases": {
+        "nc_transport": "neocp",
+        "abi_transport": "reader"
+      },
+      "read_only": false,
+      "unavailable_aliases": {
+        "abi_transport": "Reader transport 无条件通过 HostBridge 读取 Locators（实测 action=position 也返回 'Cubase project plugin host not available'）。请用默认 transport 或 nc_transport（走 NeoCP）。"
+      },
+      "partial_note": "NeoCP transport / set_position 会真实改变走带/光标，但函数立即返回的状态包早于 MIDI 回声（固定约 0.1s 等待不足），返回的 playing/cursor 常是旧值。动作是否生效请延时约 0.5–1s 后用 get_transport_state 复核。"
+    },
+    "try_mix_experiment": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "默认预览计划模式（confirm_whole_track 不为 true）可用、不改工程（已实测返回 applied:false 计划）；confirm_whole_track:true 的实际渲染应用阶段需 HostBridge，在 N13 不可用。"
+    },
+    "undo": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "Reader set_mixer 写入不进撤销栈（返回 undo_steps:0），紧跟其后调 undo 不会撤销刚才的音量写入，而会误撤更早的一条历史记录（已实测发生）。set_mixer 的回滚请用其返回的 recovery.restore 参数显式反向 set_mixer，或同参反向写入；不要依赖 undo 撤销 set_mixer。"
+    },
+    "update_events": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "update_track": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 9 track command ABI fingerprints missing"
+    },
+    "wait_for_event": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true
+    },
+    "watch_sound": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": true,
+      "partial_note": "仅 action:'list' 等纯状态查询可用（已实测返回 pins:[]）；pin/capture/check 涉及 renderMix 宿主渲染，在 N13 不可用。"
+    },
+    "write_arranger": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "write_arranger_chain": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "write_automation": {
+      "backend": "neocp",
+      "reason": "conflict -> NeoCP (official MIDI Remote API, stable write on Nuendo 13)",
+      "aliases": {
+        "nc_write_automation": "neocp",
+        "abi_write_automation": "reader"
+      },
+      "read_only": false
+    },
+    "write_chords": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "write_controllers": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "write_markers": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+    },
+    "write_notes": {
+      "backend": "reader",
+      "reason": "Reader-only",
+      "aliases": {},
+      "read_only": false
+    },
+    "create_variations": {
+      "backend": "reader",
+      "reason": "Reader-only (Reader 16)",
+      "aliases": {},
+      "read_only": false,
+      "partial_note": "纯提案模式（不传 apply 也不传 preview）不依赖渲染；preview 预览模式涉及 renderMix 渲染，在 N13 无 HostBridge 时不可用。"
+    },
+    "tune_to_target": {
+      "backend": "reader",
+      "reason": "Reader-only (Reader 16)",
+      "aliases": {},
+      "read_only": false,
+      "reader_available": false,
+      "unavailable_reason": "内部 tuneToTarget 无条件通过 HostBridge 读取 Locators 并多轮 renderMix 渲染；Nuendo 13 无 IProjectPluginHost，必然失败。请用 NeoCP 参数写入配合外部测量替代。"
+    }
+  },
+  "reader_probe": "Nuendo 13 Reader 16"
+}

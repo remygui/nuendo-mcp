@@ -1,0 +1,1410 @@
+{
+ "add_track": {
+  "title": "Add a track",
+  "description": "Add an empty track at the end of the track list (one undo step). A group channel is created the way  Cubase does it, in the folder that holds the other group channels (a new folder 'Gruppen' if there is none),  and can be used as send destination right away. An FX channel (type fx) is created the way MixConsole  does it, in Cubase's FX channel folder, without the Add Track dialog and without an ef",
+  "params": {
+   "name": "Track name",
+   "type": "default midi"
+  },
+  "required": []
+ },
+ "analyze_audio": {
+  "title": "Measure how it sounds",
+  "description": "Measure a rendered section so changes can be judged by numbers: loudness (integrated LUFS, short-term and  momentary maximum, loudness range), peak and true peak, RMS, crest factor, clipping, stereo correlation,  width and RMS per channel, level per frequency band (sub, bass, low_mid, mid, high_mid, presence, brilliance) and a loudness  timeline per bar, plus plain-language notes (silence, clippin",
+  "params": {
+   "baseline": "A measure_render_variation baseline of the same range and tracks: classifies each metric as within the normal render variation, larger, or insufficient evidence",
+   "compare_to": "Earlier render (file path) to compare with, e.g. the 'file' of a previous analyze_audio",
+   "file": "Audio file to measure (WAV or AIFF). Default: render the mix of [from, to) now",
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "timeline": "Loudness timeline per bar (default when the project range is known), in even pieces, or none",
+   "to": "Position (format: see instructions)",
+   "tracks": "Render only these tracks (as they sound in the mix, with their effects, groups and sends), not the whole mix. Cubase solos them for the render and restores the solo buttons after"
+  },
+  "required": []
+ },
+ "analyze_harmony": {
+  "title": "Chords and key from the notes",
+  "description": "Estimate chords and key from the MIDI notes of a passage, for projects whose chord track is empty.  tracks (default: every MIDI and instrument track with notes), from/to, resolution: bar (default), half,  beat or a number of beats per chord. Each chord comes with confidence 0-1, its bass (inversions such  as Am/C) and alternatives that fit nearly as well (C6 / Am7/C). The key comes with candidates",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "include_unpitched": "Also use tracks that look like drums (default false)",
+   "key_window_bars": "Bars per window when looking for modulations (default 4)",
+   "parts": "unmuted (default: muted parts do not play and are left out) or all written parts. Part mute only: a muted or unsoloed track channel and its routing are not looked at",
+   "resolution": "bar (default), half, beat, or beats per chord",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "tracks": "Tracks to read (default: all with notes)"
+  },
+  "required": []
+ },
+ "analyze_timing": {
+  "title": "Timing and velocity of a passage",
+  "description": "How a MIDI or audio track sits against the grid in [from, to): mean offset and spread in ms, how many  notes are early, late or within 5 ms, swing (50 = straight, 66.7 = triplet), the velocity range, and the  groove: per grid step of the bar the mean offset (ticks, 480 per beat, and ms), its spread, hits and  mean velocity, with a confidence. Audio tracks are measured by their attacks (as quantize",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "grid": "default \"1/16\"",
+   "notes": "Only these note ids (from get_selection or get_notes). All must still be on the track, else nothing is changed.",
+   "parts": "MIDI: unmuted (default: muted parts are left out) or all; notes given by id are read as given. Part mute only, not the channel's mute or solo",
+   "pitches": "Only these pitches (MIDI)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "sensitivity": "Audio: 0-1, default 0.5",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "apply_mix_setup": {
+  "title": "Compare or apply a mix setup",
+  "description": "Show what a mix setup (capture_mix_setup: a saved name or the recipe object) would change on other  channels, per explicit mapping [{from: a channel of the setup, to: a track here}]; with apply: true  run it. The plan, per channel and step: apply (with from -> to), same, skip (a missing plug-in, a  send whose FX channel or group does not exist here by name: a shared return is never created,  side-",
+  "params": {
+   "apply": "Run the plan (default: show it only)",
+   "discard": "Confirm that replaced plug-in settings are thrown away for good",
+   "include": "Default all",
+   "mapping": "",
+   "recipe": "A saved setup's name, or the recipe object",
+   "replace_occupied": "Replace other plug-ins or modules in the same place (needs discard)"
+  },
+  "required": [
+   "recipe",
+   "mapping"
+  ]
+ },
+ "audition_sounds": {
+  "title": "Hear a phrase with other sounds",
+  "description": "Play a MIDI phrase ([from, to) of a MIDI or instrument track) with up to four instrument presets from  list_presets, without touching the source's instrument: each preset gets a preview instrument track with a  copy of the phrase's notes and controllers and the source's output. Each is rendered alone (until it sounds,  at most wait_s, for samplers that load in the background; the solo file is at i",
+  "params": {
+   "audition": "Finish an audition: its id",
+   "context": "Also render each in the mix, replacing the source (default true)",
+   "from": "Position (format: see instructions)",
+   "keep": "With audition: the preview track (id) or preset to keep",
+   "presets": "1-4 'preset' values from list_presets (kind instrument)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name",
+   "wait_s": "Seconds to wait for a sound that is still loading (default 20, at most 60)"
+  },
+  "required": []
+ },
+ "audition_takes": {
+  "title": "Audition takes blind",
+  "description": "Compare 2 to 8 existing renders of one passage (the original and alternatives) by ear. prepare: binds each take  to its exact render (file and revision), measures it, matches levels (every take turned down to the quietest,  never up, so nothing clips that did not), lists what limits the comparison (lengths, rates, silent takes)  and, blind (default), shuffles the takes once and hides names and met",
+  "params": {
+   "action": "",
+   "anonymous": "prepare, blind: the answer names takes only by number and letter (no file, revision, gain or metrics); preview_audio with audition and take plays one as the musician hears it",
+   "audition": "vote, reveal, status: the audition id",
+   "blind": "prepare: hide names and metrics until reveal (default true)",
+   "controls": "prepare, blind: controls added as further takes, hidden until the reveal; takes and controls together at most 8",
+   "feedback": "vote: optional words about the choice",
+   "level_match": "prepare: match loudness by playback gain (default true)",
+   "round_of": "prepare: an earlier audition's id: the same takes and controls again, blind, in an order where no take is where it was (another round, to see whether a preference follows the place)",
+   "take": "vote: the number of the take heard",
+   "takes": "prepare: 2 to 8 renders of the same passage"
+  },
+  "required": [
+   "action"
+  ]
+ },
+ "automation_gesture": {
+  "title": "Delay throw, reverb swell, filter rise",
+  "description": "A production gesture over a musical range, as editable automation on top of the curve that is already  there: throw (a send into a delay opens for the selected word or event and closes right after it, so  only its echoes ring on), swell (a reverb send rises over the range and drops back), rise / fall (a  filter cutoff ramps to 'level' and returns to the existing curve at 'to' or 'hold_until', e.g.",
+  "params": {
+   "amount": "Instead of level: an offset from the existing curve (dB for volume and sends)",
+   "apply": "Write it (one undo step); default: preview only",
+   "attack": "Beats to open (default: throw 1/32, dip 1/8)",
+   "curve": "Ramp shape (default per gesture)",
+   "event": "A part or audio event id (prt_...) as the range, e.g. a selected word",
+   "from": "Position (format: see instructions)",
+   "gesture": "The gesture",
+   "hold_until": "Position (format: see instructions)",
+   "level": "The value at the gesture's peak: dB for volume and sends, -100..100 for pan, 0..1 for a plug-in parameter",
+   "pre_roll_bars": "Bars of pre-roll in the listening range (default 2)",
+   "release": "Beats to close after the range (default: throw 1/16, swell 1/8, rise/fall one tick)",
+   "resolution": "Beats between ramp points (default 0.25)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "tail_bars": "Bars after the gesture in the listening range (default 2)",
+   "target": "",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "gesture"
+  ]
+ },
+ "begin_changes": {
+  "title": "Start a named change set",
+  "description": "Group the following changes under one name, e.g. \\\"Punchier chorus\\\", so they can be listed and taken  back together (revert_changes). Every change by this client goes into it until end_changes; a call  outside a named set is a change set of its own. Opening a new set finishes the open one.",
+  "params": {
+   "name": "What the changes are for, in the user's words"
+  },
+  "required": [
+   "name"
+  ]
+ },
+ "capture_mix_setup": {
+  "title": "Save channel chains and sends as a mix setup",
+  "description": "Capture the setup of selected channels as a versioned recipe, independent of this project's ids and of  any audio or MIDI: level, pan, output, insert plug-ins in slot order with bypass and every writable  parameter (value, unit, normalized, the plug-in's param_id), channel EQ, strip modules, sends  (destination by name, level, on, pre-fader) and side-chain state, plus what it depends on outside  i",
+  "params": {
+   "inline": "Also return the whole recipe when saving",
+   "name": "Save under this name (letters, digits, space, - and _)",
+   "overwrite": "Replace a saved setup of the same name",
+   "tracks": "Channels to capture"
+  },
+  "required": [
+   "tracks"
+  ]
+ },
+ "check_delivery": {
+  "title": "Check delivery files and codec previews",
+  "description": "Measure audio files meant for delivery without rendering: per file the sample rate, channels, length  (against expected_seconds), integrated loudness, true peak, silence and clipping, verified or the problems,  and whether they line up (same rate, channels and length). encode: AAC, MP3 or Opus previews made by  a local encoder in its own process, decoded again and compared with the source (codec d",
+  "params": {
+   "encode": "Codec previews to make and check",
+   "expected_seconds": "Expected length of every file",
+   "files": "WAV or AIFF files",
+   "preview_folder": "Where previews go (default local previews folder)"
+  },
+  "required": [
+   "files"
+  ]
+ },
+ "compare_reference": {
+  "title": "Compare with a reference track",
+  "description": "Compare a section of the mix (render of [from, to), default between the locators, or 'file') with an  excerpt of a reference recording (reference: WAV or AIFF; reference_from / reference_to in seconds of  that file, e.g. its chorus). raw: loudness and true-peak difference and the gain that would match them.  level_matched: the tonal balance per band with the level difference taken out (matched_by_",
+  "params": {
+   "file": "Mix file to compare instead of rendering [from, to)",
+   "from": "Position (format: see instructions)",
+   "reference": "Reference audio file (WAV or AIFF)",
+   "reference_from": "Start in the reference file: seconds, \"75s\" or \"1:15\" (default 0)",
+   "reference_to": "End in the reference file (default: its end)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "tracks": "Render only these tracks (as they sound in the mix, with their effects, groups and sends), not the whole mix. Cubase solos them for the render and restores the solo buttons after"
+  },
+  "required": [
+   "reference"
+  ]
+ },
+ "compare_structure": {
+  "title": "Compare the song form with a reference",
+  "description": "Map the form of a reference recording and of the project, align their sections and compare what happens  at each transition, e.g. why the reference chorus feels bigger. Project sections are its cycle markers (the  render covers them, or [from, to)); or give 'file' with 'sections'. Reference sections are given  (reference_sections, seconds in the file) or inferred: boundaries where the band balance",
+  "params": {
+   "bpm": "With 'file': its tempo, if known",
+   "file": "A mix file to compare instead of rendering the project",
+   "from": "Position (format: see instructions)",
+   "reference": "Reference audio file (WAV or AIFF); only read",
+   "reference_beats_per_bar": "Beats per bar of the reference (default 4)",
+   "reference_bpm": "Tempo of the reference, if known (else inferred)",
+   "reference_first_bar": "Where bar 1 starts in the reference (seconds), e.g. after a pickup",
+   "reference_sections": "Sections you marked in the reference (seconds, \"75s\" or \"1:15\"): used instead of inferred boundaries",
+   "section": "Cycle marker name: its range instead of from/to",
+   "sections": "With 'file': its sections in seconds (else inferred)",
+   "to": "Position (format: see instructions)",
+   "tracks": "Render only these tracks (as they sound in the mix, with their effects, groups and sends), not the whole mix. Cubase solos them for the render and restores the solo buttons after"
+  },
+  "required": [
+   "reference"
+  ]
+ },
+ "compare_tracks": {
+  "title": "Compare tracks by frequency",
+  "description": "Render each of the given tracks on its own over [from, to) (default: between the locators) and compare  them: loudness and level per frequency band of each track, which track leads each band (bands more than 40 dB  below the loudest band are left out), and conflicts,  the bands where two or more tracks are both strong and close in level, so one may mask the other (a  starting point for EQ cuts, pa",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "tracks": "2 to 12 tracks (names, ids or indexes)"
+  },
+  "required": [
+   "tracks"
+  ]
+ },
+ "create_part": {
+  "title": "Create an empty MIDI part",
+  "description": "Create an empty MIDI part on a MIDI or instrument track from 'start' to 'end' (default: one bar),  optionally named. Refused where a part already is. One undo step. write_notes fills it (or creates  a part by itself).",
+  "params": {
+   "end": "Position (format: see instructions)",
+   "name": "Name of the part",
+   "start": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "start"
+  ]
+ },
+ "create_variations": {
+  "title": "create_variations",
+  "description": "create_variations",
+  "params": {
+   "apply": "A candidate id: write it into the part",
+   "from": "Position (format: see instructions)",
+   "listen": "preview: this track alone (default) or the whole mix",
+   "lock": "",
+   "max_length": "Beats: longest note a candidate may have",
+   "min_length": "Beats: shortest note a candidate may have",
+   "part": "Part id (from project_overview); or from/to around exactly one MIDI part",
+   "parts": "revoice estimates: the other tracks' unmuted parts (default) or all of them",
+   "preview": "Candidate ids to hear: each is written, rendered and undone",
+   "preview_from": "Position (format: see instructions)",
+   "preview_to": "Position (format: see instructions)",
+   "register": "",
+   "revision": "With apply or preview: the revision of the proposal",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name",
+   "variations": "Default: original, sparse 0.3, anticipate 0.5"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "cubase_status": {
+  "title": "Connection status",
+  "description": "Version of the extension, whether it is connected to Cubase, which Cubase build and edition runs and the  edition's limits (insert slots and sends per channel, tracks per type; Cubase Elements has 8 insert slots), how the Cubase  internals used so far were found in it (exact, moved to another vtable slot, similar code, or missing), and  per feature whether it is verified, untested or unavailable o",
+  "params": {},
+  "required": []
+ },
+ "debug_event": {
+  "title": "Record an event (debug)",
+  "description": "Puts an event into the event journal as if Cubase or another client had caused it (tests of event delivery).",
+  "params": {
+   "connection": "Which instance of that client (default: the last one that called)",
+   "data": "",
+   "name": "Event type",
+   "origin": "\"user\" (default) or a client label"
+  },
+  "required": [
+   "name"
+  ]
+ },
+ "debug_inspect": {
+  "title": "Inspect host objects (debug)",
+  "description": "Reverse-engineering aid: inspect live Cubase objects. action describe(handle) | qi(handle, iids[]) |  vtable(handle, first, count) | call(handle, slot, args[], ret) | call(function, handle|'none', args[], ret) |  adopt(address) | read(address, size) | write(address, hex) | create(cid) | project | children(handle, count) |  watch(handle) / unwatch(handle) (IUpdateHandler dependency) | events(count)",
+  "params": {
+   "action": "",
+   "address": "",
+   "args": "",
+   "cid": "",
+   "count": "",
+   "first": "",
+   "force": "Allow release/destructor slots",
+   "function": "Static (unslid) code address in the Cubase executable; this = handle (or 'none')",
+   "handle": "",
+   "hex": "",
+   "iids": "",
+   "ret": "",
+   "size": "",
+   "slot": ""
+  },
+  "required": [
+   "action"
+  ]
+ },
+ "debug_runloop": {
+  "title": "Main run loop mode (debug)",
+  "description": "Reverse-engineering aid, runs off the main thread: the main run loop's current mode and, with probe,  whether a timer in that mode (and in the common modes) runs within 2 s.",
+  "params": {
+   "probe": ""
+  },
+  "required": []
+ },
+ "debug_windows": {
+  "title": "Cubase's windows (debug)",
+  "description": "Reverse-engineering aid: Cubase's windows front to back (number, title, class, key, main, size); with  make_key, makes that window key first.",
+  "params": {
+   "make_key": ""
+  },
+  "required": []
+ },
+ "delete_expression_map": {
+  "title": "Delete an expression map",
+  "description": "Take an expression map out of the project (the Expression Map Setup's remove): refused while a track uses it  (set_expression_map gives those tracks another map or none first). Articulations stay with the notes. Not  in Cubase's undo history, and a deleted map cannot be restored by this extension (one made with  from_instrument can be made again).",
+  "params": {
+   "map": "Name of an expression map of the project"
+  },
+  "required": [
+   "map"
+  ]
+ },
+ "diagnostics": {
+  "title": "Diagnostic report",
+  "description": "A report to attach to a bug or compatibility report: extension, Cubase and macOS versions, which features  are verified, untested or unavailable on this Cubase build (with the reason and what to do), how the Cubase  internals were found, and how often each tool was called and failed. It contains no project or track  names, file paths, musical content, tool arguments or error texts. Show it to the ",
+  "params": {},
+  "required": []
+ },
+ "duplicate_track": {
+  "title": "Duplicate a track",
+  "description": "Copy an audio, MIDI or instrument track right below it, with everything: parts, automation, volume, pan,  EQ, strip, inserts, sends and routing, and an instrument track's own instrument with its sound. For  layering (then give the copy another sound) or trying something on a copy (mute the original). parts:  false copies only the track and its sound. Both tracks sound together: the same content tw",
+  "params": {
+   "name": "Name of the copy (default: the track's name with \" (D)\")",
+   "parts": "Copy its parts and events too (default true)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "edit_arrangement": {
+  "title": "Move, copy, split or delete parts and audio events",
+  "description": "Edit parts and audio events as a whole (ids from project_overview). move: the first to 'to', several ids  keep their distances. delete. copy: copies at 'to' (distances kept). With 'track', move and copy put them on  that track (MIDI parts on a MIDI or instrument track, audio events on an audio track; without 'to' at the  same time): the sound is then that track's, and 'overlaps' names what was the",
+  "params": {
+   "at": "Position (format: see instructions)",
+   "ids": "Part / audio event ids",
+   "op": "What to do",
+   "times": "duplicate: number of copies (default 1)",
+   "to": "Position (format: see instructions)",
+   "track": "move, copy: the track to put them on (id, index or name)"
+  },
+  "required": [
+   "op",
+   "ids"
+  ]
+ },
+ "edit_notes": {
+  "title": "Edit or delete MIDI notes",
+  "description": "Change or delete existing notes by id (from get_notes) in one undo step. Per change: pitch or transpose  (semitones), velocity, move (beats, +/-) or pos (absolute), length (beats). Notes whose pitch or timing  change are replaced and get new ids, returned in replaced_ids.",
+  "params": {
+   "changes": "",
+   "delete": "Ids of notes to delete"
+  },
+  "required": []
+ },
+ "edit_time": {
+  "title": "Insert, delete or clear time",
+  "description": "Arrange sections across all tracks in one undo step. insert: insert empty time in [from, to) and move  everything after it back. delete: cut [from, to) out and close the gap. clear: remove the content of  [from, to) and keep the gap; parts crossing the borders are split.",
+  "params": {
+   "action": "What to do",
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)"
+  },
+  "required": [
+   "action"
+  ]
+ },
+ "end_changes": {
+  "title": "Finish the change set",
+  "description": "Finish the open change set of this client and summarize it: each change with its recovery kind and undo  steps, failures included.",
+  "params": {},
+  "required": []
+ },
+ "export_delivery": {
+  "title": "Export a delivery set of named versions",
+  "description": "Render named versions of the same range (e.g. full mix, instrumental, backing track) with the same start,  end and tail, write them outside the render cache and check each written file. Each version is the whole  mix, 'tracks' (only these: solo) or 'without' (every audio and instrument track but these), optionally  with gain_db applied to the written file. Without confirm: a preview that changes a",
+  "params": {
+   "confirm": "Render and write (default false: preview only)",
+   "encode": "Codec previews to make and check",
+   "folder": "Output folder (absolute; default ~/Music/Cubase MCP Deliveries/<project>)",
+   "from": "Position (format: see instructions)",
+   "overwrite": "Replace existing files of the same name (default false: refused)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "tail_s": "Seconds rendered after 'to' for reverb and delay tails (0..60, default 0), the same for every version",
+   "to": "Position (format: see instructions)",
+   "versions": "1 to 8 versions; none of tracks/without = the whole mix"
+  },
+  "required": [
+   "versions"
+  ]
+ },
+ "export_midi": {
+  "title": "Export a MIDI file",
+  "description": "Write the notes, controllers, pitch bend, aftertouch and program changes of MIDI and instrument tracks into a  Standard MIDI File (.mid, format 1): one track each with its name, plus the project's tempo and time  signatures. For another program, a notation editor or a musician. Muted parts and notes are left out; track  mutes, sounds and the mixer do not matter. from / to: only this passage, which",
+  "params": {
+   "controllers": "false: only the notes (default true)",
+   "dry_run": "Only say what would be written where",
+   "from": "Position (format: see instructions)",
+   "path": "File name (it goes into the project folder) or absolute path; .mid is added when missing",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "tracks": "Only these tracks: ids, names or indexes (default: all with MIDI parts)"
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "export_mix": {
+  "title": "Render audio to listen",
+  "description": "Render the project mix of [from, to) (default: between the locators) to an audio file and return its path,  so the result can be listened to. The file is kept in the local render cache (the newest 50  renders), not in the project folder. With 'tracks' only those tracks are rendered (a stem). With  arranger_chain (a chain name, or \\\"\\\" for the active one) it renders the chain as it plays: its secti",
+  "params": {
+   "arranger_chain": "Render this arranger chain as it plays (\"\": the active chain)",
+   "format": "default wav",
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "tracks": "Render only these tracks (as they sound in the mix, with their effects, groups and sends), not the whole mix. Cubase solos them for the render and restores the solo buttons after"
+  },
+  "required": []
+ },
+ "find_similar_sounds": {
+  "title": "Find sounds that sound like a reference",
+  "description": "Rank instrument presets by how they sound compared with a reference excerpt (a WAV/AIFF file, e.g. a render  from audition_sounds): attack, decay, brightness and low end, independent of level, optionally shifted by  adjust (\\\"a shorter decay and less top end\\\": decay shorter, brightness darker). Candidates come from the  MediaBay search (query, plugin, category; at most 'limit', default 6, max 12)",
+  "params": {
+   "adjust": "",
+   "category": "Only this category (Piano, Bass, Synth Pad ...)",
+   "limit": "Candidates to measure (default 6, at most 12)",
+   "plugin": "Only presets of this instrument",
+   "probe_pitch": "MIDI note number or name: 60 = \"C3\", \"F#2\", \"Bb4\"",
+   "query": "MediaBay text search (name, character, style)",
+   "reference": "WAV or AIFF file with the sound to match",
+   "reference_from": "Seconds in the file (75, \"1:15\")",
+   "reference_to": "Seconds in the file",
+   "wait_s": "Seconds to wait for a sound that is still loading (default 15)"
+  },
+  "required": [
+   "reference"
+  ]
+ },
+ "follow_chord_track": {
+  "title": "Make tracks follow the chord track",
+  "description": "Cubase's Follow Chord Track setting of MIDI and instrument tracks (the Inspector's chord track section):  tracks [{track, mode, voice}] with mode off, chords, scales, root_notes (e.g. a bass on the roots),  chords_and_scales, voicings or single_voice (voice soprano, alto, tenor or bass of the chord track's  voicings). A track that starts following has its notes transposed to the chords at once, an",
+  "params": {
+   "dry_run": "Preview only",
+   "tracks": ""
+  },
+  "required": [
+   "tracks"
+  ]
+ },
+ "get_arranger": {
+  "title": "Read the arranger track",
+  "description": "Cubase's arranger track (issue #69): its sections (native arranger events: id, name, from, to) in time  order, its chains (name, active, entries [{section, name, repeats}] in play order), the active chain and  whether arranger mode is on. 'track' false: the project has none (sections may still be cycle markers: get_markers).",
+  "params": {},
+  "required": []
+ },
+ "get_articulations": {
+  "title": "Read articulations",
+  "description": "The articulations on a MIDI or instrument track, as its expression map names them, optionally only in  [from, to): notes [{note, pitch, name, pos, articulations}] (only notes that carry one) and directions  [{id, pos, articulation}]. A note without an attribute plays with the direction in effect at its position  (or the map's first sound slot). other_symbols counts score symbols that are not artic",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "get_automation": {
+  "title": "Read automation",
+  "description": "Automation points of a track's volume (dB), pan (-100..100) or mute (true/false), optionally in [from, to),  with unit and range, whether automation read is on, and without a lane the static value the channel  plays. 'target' (from list_automation_targets) instead of 'param' reads the existing lane of a send  level (dB) or plug-in parameter (the plug-in's own text, e.g. \\\"On\\\", \\\"-3.0 dB\\\"), check",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "param": "default volume",
+   "section": "Cycle marker name: its range instead of from/to",
+   "target": "",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "get_channel_strip": {
+  "title": "Read a channel's EQ and dynamics",
+  "description": "The channel strip of an audio, instrument or group track: the 4-band channel EQ (per band: on, type,  freq_hz, gain_db, q, inverted; bypass) and the strip modules by kind (gate, compressor, tools,  saturation, limiter) with the loaded module, the modules available for that slot, bypass, sidechain  (as get_inserts) and the module's parameters (as get_plugin_params; params: false leaves them out).",
+  "params": {
+   "params": "Include module parameters (default true)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "get_chords_and_keys": {
+  "title": "Read chord and key tracks",
+  "description": "Events of the chord track and the key signature track, optionally in [from, to), and the MIDI and  instrument tracks that follow the chord track (followers: track, mode, voice; follow_chord_track sets it).",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)"
+  },
+  "required": []
+ },
+ "get_controllers": {
+  "title": "Read MIDI controllers",
+  "description": "Controller events of a track, optionally only those in [from, to) and of one type/controller: CC  (controller 0-127, value 0-127), pitchbend (value -8192..8191, 0 = centre), aftertouch, poly_pressure  (controller = pitch), program. Per event: id, type, pos, start (beats after 'from'), value, channel.  'lanes' counts the events per type and controller.",
+  "params": {
+   "controller": "Only this CC: number or name (modulation, volume, pan, expression, sustain, cutoff, ...)",
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name",
+   "type": "Only this type"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "get_events": {
+  "title": "What happened in Cubase",
+  "description": "A log of what happened in Cubase, not the project's parts or audio events (those are in project_overview).  Events in Cubase that you did not cause: the user edited the project by hand (tracks, parts, notes,  markers, tempo; with the change sets it may conflict with), moved faders, mute/solo, inserts, sends, the EQ or strip modules, started or  stopped playback, opened or closed a project, changed",
+  "params": {
+   "cursor": "From an earlier get_events or wait_for_event answer: only what came after it",
+   "limit": "Most events to return (default 20, at most 200)",
+   "types": "Only these event types (default: all)"
+  },
+  "required": []
+ },
+ "get_expression_maps": {
+  "title": "Read expression maps",
+  "description": "The project's expression maps (the pool) with their articulations, and which MIDI or instrument track  uses which map (track given: that track's map only). Per articulation: name, short (the text Cubase shows,  when it differs), kind and group. kind attribute: Cubase plays it for single notes that carry it; kind  direction: it applies from its position on until the next direction of the same group",
+  "params": {
+   "track": "Track id, index or name"
+  },
+  "required": []
+ },
+ "get_inserts": {
+  "title": "Read a track's insert effects",
+  "description": "Occupied insert slots of a track's channel (audio, instrument, group): slot number, plug-in, class_id (the  plug-in's VST3 class ID: the same plug-in on every machine, also when two plug-ins share a name), bypass,  sidechain (active; when active its input and the tracks feeding it, see set_sidechain); for  instrument tracks also the loaded instrument.",
+  "params": {
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "get_markers": {
+  "title": "List markers and sections",
+  "description": "Markers of the project, sorted by position: position markers (a point) and cycle markers (a range, used as  song sections such as Verse or Chorus). Their names work as positions elsewhere (\\\"marker:Chorus\\\",  \\\"marker:Chorus@end\\\") and cycle markers as 'section' in tools with from/to.",
+  "params": {},
+  "required": []
+ },
+ "get_mixer": {
+  "title": "Read the mixer",
+  "description": "Channel settings of audio, instrument and group tracks (all, or one 'track'): volume_db (fader, 0 = unity,  \\\"-inf\\\" = silent), pan (-100 = left, 0 = centre, 100 = right), mute, solo (buses show solo while a channel  feeding them is soloed), output (the group or bus the channel feeds), automation_read / automation_write  (the track's R and W buttons); follows_automation lists volume, pan or mute w",
+  "params": {
+   "track": "Track id, index or name"
+  },
+  "required": []
+ },
+ "get_notes": {
+  "title": "Read MIDI notes",
+  "description": "MIDI notes of a track, optionally only those starting in [from, to). Per note: id, pitch (number and name,  C3 = 60), pos (bar.beat.sixteenth.tick), start (beats after 'from', or after the project start), length  (beats, 1 = quarter note), velocity, channel. Notes are grouped by part.",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "get_plugin_params": {
+  "title": "Read effect parameters",
+  "description": "Parameters of the effect in an insert slot, or of the instrument of an instrument track (slot \\\"instrument\\\"): index, name, value as Cubase shows it (with unit, e.g.  \\\"150.0 ms\\\", \\\"On\\\", \\\"-6.0 dB\\\") and normalized 0..1. Optional name filter. automated: true marks a parameter  with an automation lane: while the track reads automation (automation_read) it moves by itself during playback.",
+  "params": {
+   "filter": "Substring of the parameter name",
+   "slot": "Insert slot 1-16, or \"instrument\" for the instrument of an instrument track",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "slot"
+  ]
+ },
+ "get_recording_setup": {
+  "title": "Read what a recording would capture",
+  "description": "What would happen if recording started now: the audio, MIDI and instrument tracks with armed (record  enable), monitor and input (an input bus for audio, a MIDI input otherwise; null = not connected), and the  metronome: on, while_recording and while_playing (when its click sounds), count_in and count_in_bars.  notes names what is missing, such as no armed track. With 'track': that one, with the i",
+  "params": {
+   "track": "Track id, index or name"
+  },
+  "required": []
+ },
+ "get_selection": {
+  "title": "What is selected in Cubase",
+  "description": "What the user has selected in Cubase right now, so \\\"these notes\\\" or \\\"this part\\\" can be worked on  without naming tracks or bars: selected parts and audio events, and the MIDI notes selected in an editor  (with their track and part), plus the locators (left/right, the range a user usually means by \\\"here\\\").  Ids are the ones project_overview and get_notes use. To edit exactly the selected note",
+  "params": {
+   "max_notes": "Return at most this many selected notes (default 500); note_count is always the total"
+  },
+  "required": []
+ },
+ "get_sends": {
+  "title": "Read a track's sends",
+  "description": "Used sends of a track's channel: slot, destination (FX channel or group), on, volume_db, pre_fader.",
+  "params": {
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "humanize_notes": {
+  "title": "Humanize notes",
+  "description": "Add small random variations to notes of a track (optionally only in [from, to) and some pitches): timing  by up to timing_ms (default 10 ms), velocity by up to 'velocity' (default 8), length by up to length_pct  percent (default 0). notes: only these note ids (e.g. what get_selection returned). The same seed gives the  same result. Note ids change for moved notes. One undo step.",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "length_pct": "Maximum length change in percent (default 0)",
+   "notes": "Only these note ids (from get_selection or get_notes). All must still be on the track, else nothing is changed.",
+   "pitches": "",
+   "section": "Cycle marker name: its range instead of from/to",
+   "seed": "Random seed (default 1)",
+   "timing_ms": "Maximum timing offset in milliseconds (default 10)",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name",
+   "velocity": "Maximum velocity change (default 8)"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "import_audio": {
+  "title": "Import audio files",
+  "description": "Create a new audio track with audio files (WAV/AIFF) placed at project positions. The result's recovery  says how to take it back.",
+  "params": {
+   "files": "",
+   "track_name": "Name of the new audio track"
+  },
+  "required": [
+   "files"
+  ]
+ },
+ "import_midi": {
+  "title": "Import a MIDI file",
+  "description": "Read a Standard MIDI File (.mid, format 0 or 1) and write its notes, controllers, pitch bend, aftertouch and  program changes into the project, with the file's start at 'pos'. Each track of the file becomes a new track  with its name (a format 0 file: one per channel), or everything goes into one new part on the existing  'track'. The music is placed by beats, so it follows the project's tempo; te",
+  "params": {
+   "controllers": "false: only the notes (default true)",
+   "dry_run": "Only read the file and say what is in it",
+   "file_tracks": "Only these tracks of the file, numbered as dry_run lists them (default: all)",
+   "path": "Absolute path of the .mid file",
+   "pos": "Position (format: see instructions)",
+   "tempo": "Also write the file's tempo and time signatures (default false)",
+   "track": "Track id, index or name",
+   "type": "Kind of the new tracks (default instrument); not together with 'track'"
+  },
+  "required": [
+   "path"
+  ]
+ },
+ "list_automation_targets": {
+  "title": "What can be automated on a track",
+  "description": "The automation targets of a track's channel, with identity, unit, range and current value: the volume, pan  and mute lanes (whether the lane exists, its points, writable), the routed sends (slot, destination) and  the parameters of its insert plug-ins (slot, plug-in, index, param_id, unit; 'filter' narrows them,  'limit' per plug-in, default 24). Each entry's 'target' can be passed to get_automati",
+  "params": {
+   "filter": "Substring of plug-in parameter names",
+   "limit": "Parameters per plug-in (default 24)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "list_changes": {
+  "title": "What was changed",
+  "description": "The recent change sets, newest first: name, client, status (open, finished, reverted, partly  reverted, closed when another project was opened), each change in a short line with its recovery kind  and the undo steps it recorded, failures. change_set: all details of one set (arguments, recovery).  Kept in memory until Cubase quits (last 100 sets). Changes nothing.",
+  "params": {
+   "change_set": "Id of one change set for its details",
+   "limit": "Number of sets (default 10)"
+  },
+  "required": []
+ },
+ "list_commands": {
+  "title": "Search Cubase commands",
+  "description": "Search the Key Commands catalogue (category + name) for run_command.",
+  "params": {
+   "filter": "Case-insensitive substring, e.g. 'split' or 'quantize'",
+   "limit": "Default 100"
+  },
+  "required": []
+ },
+ "list_plugins": {
+  "title": "List available effects or instruments",
+  "description": "kind effect (default): plug-ins that can be put into an insert slot, as \\\"Category/Name\\\" (e.g. \\\"Delay/StereoDelay\\\"),  exactly as Cubase offers them in the insert menu (instruments are not inserts). Optional 'filter'  (substring, case-insensitive) such as \\\"reverb\\\", \\\"comp\\\" or \\\"EQ\\\". kind instrument: VST instruments for  set_instrument.",
+  "params": {
+   "filter": "Substring of category or name",
+   "kind": "default effect",
+   "track": "Track id, index or name"
+  },
+  "required": []
+ },
+ "list_presets": {
+  "title": "Find sounds and effect presets",
+  "description": "Search Cubase's preset library (the MediaBay: factory and installed content) and the VST3 preset  folders. query matches the name, character and style (e.g. 'warm', 'Rhodes'); plugin and category  narrow it (categories such as Piano, Bass, Synth Pad, Drum&Perc, Strings). kind instrument finds  sounds for instrument tracks, effect finds insert-effect presets. The answer also counts the matches  per",
+  "params": {
+   "category": "Instrument category, e.g. Piano, Bass, Synth Lead, Drum&Perc",
+   "kind": "default any",
+   "limit": "Default 50, at most 500",
+   "plugin": "Plug-in name, e.g. HALion Sonic, Retrologue, Groove Agent SE",
+   "query": "Words in the name, character or style"
+  },
+  "required": []
+ },
+ "load_preset": {
+  "title": "Load an instrument sound or an effect preset",
+  "description": "Load a preset from list_presets, as dropping it in Cubase does. An instrument preset replaces the  instrument of an instrument track with the preset's plug-in and sound. An effect preset puts its  plug-in with that setting into an insert slot of any track: the given slot (replacing what is  there) or the first free one. Not an undo step in Cubase: the result's recovery says how to take it back.  R",
+  "params": {
+   "discard": "Confirm that settings which cannot be restored may be thrown away (see the description)",
+   "preset": "The 'preset' value from list_presets",
+   "slot": "Effect presets: insert slot 1..16; default the first free slot",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "preset"
+  ]
+ },
+ "locators": {
+  "title": "Get or set the locators",
+  "description": "Get the left and right locators, or set them when both 'left' and 'right' are given.",
+  "params": {
+   "left": "Position (format: see instructions)",
+   "right": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to"
+  },
+  "required": []
+ },
+ "map_project_time": {
+  "title": "Convert many times to bars and beats",
+  "description": "Convert up to 2000 times (onsets, releases, beat or bar lines from a recording or a clip) against one  snapshot of the project's tempo and time signatures, with ramps, a disabled tempo track (fixed tempo)  and meter changes as Cubase plays them. unit: seconds (default), samples (with sample_rate), beats  (quarter notes from the project start) or position. origin: where time 0 of seconds or samples",
+  "params": {
+   "items": "Times or note pairs, in 'unit'",
+   "origin": "Project position of time 0 for seconds or samples (default the project start)",
+   "relative_to": "A position; each result adds beats_after it",
+   "sample_rate": "For unit samples: the clip's sample rate",
+   "unit": "Unit of the items (default seconds)"
+  },
+  "required": [
+   "items"
+  ]
+ },
+ "measure_render_variation": {
+  "title": "Measure normal render variation",
+  "description": "How much unchanged renders of one passage differ, before a small difference is taken for an edit's effect.  Renders [from, to) (default between the locators; 'tracks' for stems) 'renders' times (the budget, 2 to 8,  nothing extra by default; progress per pass, cancellable) and reports, per metric (loudness, true peak, RMS,  crest, loudness range, stereo, every band, centroid), the raw values of ea",
+  "params": {
+   "files": "2 to 16 existing renders of the same unchanged passage",
+   "from": "Position (format: see instructions)",
+   "list": "List the stored baselines (newest first) and whether each applies to the open project; renders nothing",
+   "renders": "Number of renders, 2 to 8 (3 or more give a usable spread). Required unless 'files'",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "tracks": "Render only these tracks (as they sound in the mix, with their effects, groups and sends), not the whole mix. Cubase solos them for the render and restores the solo buttons after"
+  },
+  "required": []
+ },
+ "nuendo_project": {
+  "title": "Nuendo project",
+  "description": "Read active project identity and optional track names",
+  "params": {
+   "tracks": ""
+  },
+  "required": []
+ },
+ "preview_audio": {
+  "title": "Show or play part of a render",
+  "description": "An existing render (the 'file' of export_mix, analyze_audio, compare_tracks; nothing is rendered) as a short  audio excerpt (WAV, at most 30 s), a waveform or a spectrogram (PNG, at most 600 s) for clients that can  show images or play audio. The range is offset_s / length_s in seconds of the render, or from_bar / to_bar  when the render's bar lines are known. media: true attaches it as an MCP ima",
+  "params": {
+   "audition": "Instead of file: an audition from audition_takes; with take, plays that take as the musician hears it (the render pinned at prepare, at its matched level). While blind nothing names its source",
+   "file": "A render from export_mix, analyze_audio or compare_tracks (in the local render cache)",
+   "from_bar": "First bar (instead of offset_s), when the render's bars are known",
+   "height": "Image height in pixels, 32 to 800 (default 240 waveform, 256 spectrogram)",
+   "kind": "default waveform",
+   "length_s": "Length in seconds (default: 10 s of audio, the whole render up to 600 s for images)",
+   "media": "Attach the media as an MCP content block (opt-in: it enters the chat context). Default false: text only",
+   "mono": "Audio: fold the channels to mono (half the size)",
+   "offset_s": "Start in seconds from the start of the render (default 0)",
+   "reference": "Instead of file: a reference recording the musician selected for the open project in the companion (Settings > References), as its reference_id; offset_s / length_s in its own seconds, never bars",
+   "result_mode": "How a media answer is sent. mixed (default): text, the media block and structuredContent. content_only: compact text and the media block, no structuredContent, for a client that keeps only one of the two and would drop the media. Needs media: true",
+   "revision": "The render's revision (from export_mix): refuse if the file was replaced since",
+   "segment": "Arranger chain render: the timeline number of one piece (e.g. the second A of A-B-A); offset_s and from_bar / to_bar then count inside it",
+   "take": "With audition: the take heard, a number (1 ...) or letter (A ...)",
+   "to_bar": "Bar the excerpt ends at (exclusive)",
+   "width": "Image width in pixels, 64 to 2000 (default 1000)"
+  },
+  "required": []
+ },
+ "project_overview": {
+  "title": "Project overview",
+  "description": "The open project at a glance: tempo map, time signatures and every track (id, index, name, type, folder)  with its parts (id, start/end position, note count) and, for a track with Track Versions, its versions (index, name,  id, active: the active one plays). Call this first; the ids are used by the other tools.",
+  "params": {},
+  "required": []
+ },
+ "project_summary": {
+  "title": "Short summary of the project",
+  "description": "A compact, bounded summary to start from in a large project instead of reading project_overview:  length, tempo and time-signature changes, the key (from the key signature track; known: false when the  project has none, nothing is guessed), sections (cycle markers), track counts by type and the tracks that  have content (id, name, range, number of parts and notes; max_tracks, default 40), the curr",
+  "params": {
+   "max_tracks": "At most this many tracks in the list (default 40)"
+  },
+  "required": []
+ },
+ "quantize_audio": {
+  "title": "Quantize audio (slice at attacks)",
+  "description": "Tighten the timing of an audio track: finds the attacks (drum hits, picked notes) in what the track  plays, cuts its audio events just before each attack and moves the slices towards a grid, like  Cubase's slicing at hitpoints plus quantize. grid, strength and swing as in quantize_notes.  sensitivity 0-1 (default 0.5; higher finds quieter attacks). Slices never overlap (a slice that a later one  m",
+  "params": {
+   "dry_run": "Only find the attacks and show the moves (default false)",
+   "from": "Position (format: see instructions)",
+   "gaps": "Close gaps by stretching the slices (default) or leave them",
+   "grid": "default \"1/16\"",
+   "section": "Cycle marker name: its range instead of from/to",
+   "sensitivity": "0-1, default 0.5",
+   "strength": "0-1, default 1",
+   "swing": "0-1, default 0",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "quantize_notes": {
+  "title": "Quantize notes",
+  "description": "Move note starts of a track (optionally only in [from, to) and only some pitches) towards a grid. grid:  \\\"1/4\\\", \\\"1/8\\\", \\\"1/16\\\", \\\"1/32\\\", triplets \\\"1/8T\\\", dotted \\\"1/8.\\\" or beats. strength 0-1  (default 1 = exactly on the grid), swing 0-1 delays every second grid step (1 = triplet feel), ends: also  quantize note lengths. notes: only these note ids (e.g. what get_selection returned). Note ",
+  "params": {
+   "ends": "Also quantize lengths (default false)",
+   "from": "Position (format: see instructions)",
+   "grid": "default \"1/16\"",
+   "notes": "Only these note ids (from get_selection or get_notes). All must still be on the track, else nothing is changed.",
+   "pitches": "Only these pitches (e.g. the hi-hat)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "strength": "0-1, default 1",
+   "swing": "0-1, default 0",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "raw_request": {
+  "title": "Raw project plug-in request (debug)",
+  "description": "Send a raw JSON request to Cubase's project plug-in service (command: CreateTracks | ExportMix | Transport |  Locators | GetMusicalTrack). payload_version is added automatically.",
+  "params": {
+   "payload": "",
+   "timeout_s": "Default 60"
+  },
+  "required": [
+   "payload"
+  ]
+ },
+ "render_contexts": {
+  "title": "Render listening views of one passage",
+  "description": "Render up to six views of the same passage to hear them side by side: the whole mix, 'tracks' (only  these, soloed) and 'without' (mix-minus: every other audio and instrument track soloed). One project,  one range with the same pre-roll and tail for every view, checked before the first render (unknown or  ambiguous tracks, MIDI or folder tracks, empty passage, more than 60 s): nothing renders when",
+  "params": {
+   "from": "Position (format: see instructions)",
+   "pre_roll_s": "Seconds rendered before 'from' (0..8, default 0), the same for every view",
+   "section": "Cycle marker name: its range instead of from/to",
+   "tail_s": "Seconds rendered after 'to' (0..10, default 0), the same for every view",
+   "to": "Position (format: see instructions)",
+   "views": "1 to 6 views; none of tracks/without = the whole mix"
+  },
+  "required": [
+   "views"
+  ]
+ },
+ "revert_changes": {
+  "title": "Take a change set back",
+  "description": "Take back a change set while keeping what the user did since. First call without confirm: a plan,  per change: restore (mixer, sends, EQ, plug-in values: only where the value is still what the set  left; a value the user changed since is a conflict and stays), undo (only if nothing else changed  since: the project's content is compared with how the set left it, and later cubase-mcp undo steps  blo",
+  "params": {
+   "change_set": "Id from begin_changes, a change result or list_changes",
+   "confirm": "Apply the plan (default false: only show it)",
+   "plan_id": "With confirm: the plan_id of the preview being confirmed (default: the set's last preview)"
+  },
+  "required": [
+   "change_set"
+  ]
+ },
+ "review_mix": {
+  "title": "Find places in the mix worth listening to",
+  "description": "Turn measurements into a short, ranked list of findings (at most 3 of a kind), each with a range to loop.  From the mix per bar (one render): clipping, stereo cancellation risk (with the level a mono fold  loses), level spikes and jumps between bars, a build-up of low end, 2-6 kHz (harshness) or 6-20 kHz  (sibilance), a low end that drops out, the image collapsing towards mono, and peak-to-RMS squ",
+  "params": {
+   "focus": "Track id, index or name",
+   "from": "Position (format: see instructions)",
+   "max_findings": "1 to 20, default 6",
+   "pre_roll_bars": "Bars before a finding in its loop (default 1)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "tail_bars": "Bars after it (default 1)",
+   "to": "Position (format: see instructions)",
+   "tracks": "Tracks to compare with each other (optional)"
+  },
+  "required": []
+ },
+ "review_passage": {
+  "title": "Review a new recording or an edited passage (opt-in)",
+  "description": "Opt in to a review of one passage of one track for this client: action arm (track, from/to or section;  analyses: timing, harmony, levels; settle_s) captures the parts there by id and content. check (wait_s up  to 600 to wait for it) follows Cubase's events: playback that only ended, the assistant's own edits,  renders, other tracks and duplicate events after a reconnection are ignored; after the ",
+  "params": {
+   "action": "arm a passage, check it, show or stop the review",
+   "analyses": "What a review analyzes (default timing and harmony; levels renders the track)",
+   "from": "Position (format: see instructions)",
+   "section": "Cycle marker name: its range instead of from/to",
+   "settle_s": "Quiet time after the last change before reviewing (0.5..30, default 1.5)",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name",
+   "wait_s": "check: wait up to this long for a change to review (0..600, default 0)"
+  },
+  "required": [
+   "action"
+  ]
+ },
+ "run_command": {
+  "title": "Run a Cubase command",
+  "description": "Execute any Cubase command from the Key Commands catalogue (English internal names, see list_commands),  e.g. {category: 'Edit', name: 'Split At Cursor'} or {category: 'MIDI', name: 'Quantize'}. Commands act on  the current selection and cursor like the menu item, in the Cubase window that has the focus, like a key  command (the result names it as window: after a project is opened the Pool may hav",
+  "params": {
+   "category": "Command category",
+   "check_only": "Only check",
+   "in": "Window the command acts in: the focused one (default) or the project window",
+   "name": "Command name"
+  },
+  "required": [
+   "category",
+   "name"
+  ]
+ },
+ "save_project": {
+  "title": "Save the project or a copy",
+  "description": "Save the open project as File > Save does, or write a copy of it. Only when the user asks for it or agreed to  it: a save replaces the earlier state in the project's file, and undo does not bring that back. copy: true  writes the project as it is now into a new file next to it (\\\"Song copy.cpr\\\", or the name in 'path') and leaves  the project's own file and its unsaved changes alone: a way back be",
+  "params": {
+   "copy": "Write a copy next to the project instead of saving it",
+   "dry_run": "Only say what would be saved where",
+   "path": "File name or absolute path of the .cpr file, for the first save or a copy"
+  },
+  "required": []
+ },
+ "set_articulations": {
+  "title": "Set articulations",
+  "description": "Set articulations of the track's expression map, by name, as one undo step. notes [{note, articulations}]:  the attribute articulations of these notes (note ids from get_notes or get_articulations); the list replaces  the note's articulations of this map ([] removes them), at most one per group. directions [{pos,  articulation}]: add direction articulations at positions inside parts of the track (",
+  "params": {
+   "directions": "",
+   "notes": "",
+   "remove_directions": "Direction ids from get_articulations",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "set_channel_eq": {
+  "title": "Set the channel EQ",
+  "description": "Set bands of a track's channel EQ; only the given fields change. A band is inaudible until on: true.  All values are checked before anything changes. bypass: true bypasses the whole EQ. Not an undo  step in Cubase: the result's recovery holds the call that puts the old values back. Returns the EQ.",
+  "params": {
+   "bands": "",
+   "bypass": "Bypass the EQ",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "set_channel_strip": {
+  "title": "Gate, compressor, limiter ... of a channel",
+  "description": "Load and set a channel-strip module of a track. module: a kind (gate, compressor, tools, saturation,  limiter) or a module name (\\\"Tube Compressor\\\" loads it in its slot). load: module name for the  kind's slot, or null to unload it. bypass: bypass the module, or all modules when no module is  given. params: [{name|index, value|normalized}] as set_plugin_params. Not an undo step in Cubase: the  re",
+  "params": {
+   "bypass": "Bypass the module (all modules without 'module')",
+   "discard": "Confirm that settings which cannot be restored may be thrown away (see the description)",
+   "load": "Module to load in that slot, or null to unload",
+   "module": "gate | compressor | tools | saturation | limiter, or a module name",
+   "params": "",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "set_expression_map": {
+  "title": "Assign an expression map to a track",
+  "description": "Choose the expression map of a MIDI or instrument track (the Inspector's Expression Map setting): map is the  name of one of the project's maps (get_expression_maps lists them), or null for none. from_instrument:  true makes a new map first from the articulations the track's instrument offers for its program (as the  Inspector's create-from-instrument; HALion Sonic presets with articulations have ",
+  "params": {
+   "from_instrument": "Make a new map from the instrument's articulations and assign it",
+   "map": "Name of an expression map of the project, or null for none; with from_instrument the new map's name",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "set_insert": {
+  "title": "Put an effect into an insert slot",
+  "description": "Load an effect into insert slot 1-16 (fewer in smaller editions, see cubase_status limits) of a track ('plugin': name or \\\"Category/Name\\\" from list_plugins;  null or \\\"\\\" empties the slot), and/or switch its bypass. Not an undo step in Cubase: the result's recovery  says how to take it back. Replacing or removing a plug-in throws its settings away for good, so it is  refused unless discard: true;",
+  "params": {
+   "bypass": "Bypass the effect",
+   "discard": "Confirm that settings which cannot be restored may be thrown away (see the description)",
+   "plugin": "Effect name, or null to empty the slot",
+   "slot": "Insert slot 1-16",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "slot"
+  ]
+ },
+ "set_instrument": {
+  "title": "Load the instrument of an instrument track",
+  "description": "Load a VST instrument (name or \\\"Category/Name\\\" from list_plugins kind instrument) into an instrument  track, or null to remove it. Not an undo step in Cubase. Replacing or removing a loaded instrument throws  its settings away for good, so it is refused unless discard: true; the same instrument again keeps it.",
+  "params": {
+   "discard": "Confirm that settings which cannot be restored may be thrown away (see the description)",
+   "plugin": "Instrument name, or null",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "plugin"
+  ]
+ },
+ "set_mixer": {
+  "title": "Set volume, pan, mute, solo, output",
+  "description": "Set mixer values of a track's channel; only the given fields change. volume_db: fader level in dB (at most  +6; \\\"-inf\\\" or <= -120 = silent), pan: -100 (left) .. 100 (right), mute and solo: true/false, output:  where the channel goes (a group track's name, an output bus such as \\\"Stereo Out\\\", null = not  connected; Cubase offers only routings without feedback, an error lists them). Mixer  change",
+  "params": {
+   "automation_read": "Automation read (R): lanes play back",
+   "automation_write": "Automation write (W): changes during playback are recorded",
+   "mute": "Mute",
+   "output": "Output: group track or output bus name; null = not connected",
+   "pan": "-100 (left) .. 100 (right)",
+   "solo": "Solo",
+   "track": "Track id, index or name",
+   "volume_db": "dB, e.g. -6.5; \"-inf\" for silence"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "set_plugin_params": {
+  "title": "Set effect parameters",
+  "description": "Set parameters of the effect in an insert slot or of an instrument (slot \\\"instrument\\\"), by name or index, either as a value in the plug-in's  own units (text, parsed by the plug-in) or normalized 0..1. Returns the resulting values. Not an undo  step in Cubase: the result's recovery holds the call that puts the old values back.",
+  "params": {
+   "params": "",
+   "slot": "Insert slot 1-16, or \"instrument\" for the instrument of an instrument track",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "slot",
+   "params"
+  ]
+ },
+ "set_recording_setup": {
+  "title": "Prepare a recording",
+  "description": "Get Cubase ready to record without starting it: arm tracks, choose their inputs, switch monitoring, and set  the metronome and the count-in. Only the given settings change; a wrong track or input changes nothing. To  record afterwards: transport locate to the place, then transport record. Check the notes of the answer  first. monitor: true lets the player hear the input through Cubase (with open s",
+  "params": {
+   "click_while_playing": "The metronome sounds during playback",
+   "click_while_recording": "The metronome sounds while recording",
+   "count_in": "Count in before the recording starts",
+   "count_in_bars": "Length of the count-in in bars; switches it on unless count_in is false",
+   "disarm_others": "Disarm every track not listed in 'tracks' (default false)",
+   "metronome": "Metronome on or off",
+   "tracks": "The tracks to change"
+  },
+  "required": []
+ },
+ "set_send": {
+  "title": "Route and level a send",
+  "description": "Set send 1-8 (1-4 in Cubase AI and LE) of a track: destination (name of an FX channel or group track, null to clear), volume_db,  on, pre_fader. Only the given fields change; new sends start switched off, so pass on: true. Not an undo  step in Cubase: the result's recovery holds the call that puts the old send back.",
+  "params": {
+   "destination": "FX channel or group track name",
+   "on": "Send active",
+   "pre_fader": "Pre-fader send",
+   "slot": "Send 1-8",
+   "track": "Track id, index or name",
+   "volume_db": "Send level in dB (at most +6)"
+  },
+  "required": [
+   "track",
+   "slot"
+  ]
+ },
+ "set_sidechain": {
+  "title": "Feed a plug-in's side-chain",
+  "description": "Switch the side-chain input of an insert plug-in (slot) or of a channel-strip module (module: gate,  compressor ...) on or off, and choose the tracks that feed it, e.g. a kick that ducks a bass through  the bass's compressor. Each source feeds it through one of its sends (the one already going there,  else the first free one), switched on at level_db (default 0 dB); sends of tracks no longer liste",
+  "params": {
+   "active": "Side-chain input on (default: on when sources are given)",
+   "level_db": "Send level of the sources in dB (default 0, at most +6)",
+   "module": "Channel-strip module instead of an insert: gate, compressor, ... or its name",
+   "pre_fader": "Feed before the source's fader (the source's volume and mute do not change the side-chain level)",
+   "slot": "Insert slot 1-16 of the plug-in",
+   "sources": "Tracks that feed the side-chain; [] = none",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "set_tempo": {
+  "title": "Set the tempo of the song or a section",
+  "description": "Tempo in bpm (30..300) from 'at' (default: song start) to 'until' (default: song end). Tempo changes  inside the range are removed; with 'until' the tempo that was there before resumes. Bars keep their  positions (notes and parts move in time with the tempo, audio events keep their bar). With ramp: true  the tempo changes gradually from the tempo change before 'at' to bpm at 'at' (an accelerando o",
+  "params": {
+   "at": "Position (format: see instructions)",
+   "bpm": "Tempo in beats per minute",
+   "ramp": "Reach bpm gradually from the tempo change before 'at' (default false: a jump)",
+   "until": "Position (format: see instructions)"
+  },
+  "required": [
+   "bpm"
+  ]
+ },
+ "set_time_signature": {
+  "title": "Set or remove a time signature change",
+  "description": "Time signature from the bar 'at' (default 1) on, until the next change: numerator and denominator  (e.g. 3 and 4 for 3/4). remove: true deletes the change at that bar. Bars after it are renumbered;  events keep their time. One undo step. The result shows the time signature list.",
+  "params": {
+   "at": "Position (format: see instructions)",
+   "denominator": "Note value of a beat: 1, 2, 4, 8, 16 or 32",
+   "numerator": "Beats per bar, 1..32",
+   "remove": "Remove the time signature change at 'at'"
+  },
+  "required": []
+ },
+ "sing_melody": {
+  "title": "Sing a melody with lyrics",
+  "description": "Let a synthetic voice sing a line, to hear a melody and its words as a vocal demo: Synthesizer V Studio  (Dreamtonics, installed with at least one voice) on the instrument track 'track' sings the notes of a MIDI track  (melody: track, optionally from/to) or the given notes, one syllable of lyrics per note. lyrics: words split  at spaces, a word into syllables at hyphens (\\\"ne-ver\\\"); a lone \\\"-\\\" ",
+  "params": {
+   "dictionary": "A user dictionary of Synthesizer V (e.g. words of another language spelled with this language's sounds)",
+   "direction": "",
+   "discard": "Confirm that settings which cannot be restored may be thrown away (see the description)",
+   "language": "Language the lyrics are in (default english)",
+   "lyrics": "One syllable per note, in order: \"Ich dreh noch 'ne Run-de\"",
+   "melody": "",
+   "notes": "",
+   "track": "Track id, index or name",
+   "voice": "An installed voice (an error lists them); default: the only one"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "transfer_groove": {
+  "title": "Make notes follow another track's groove",
+  "description": "Move the notes of a MIDI track (or only the given note ids, or [from, to)) towards the groove of a source  track, e.g. the bass onto the drums: every note goes to the source hit on the same grid position, or,  where the source plays nothing there, to that grid step's average offset; steps the source never plays  stay as they are. strength 0-1 (default 1), velocity: also take over the source's acce",
+  "params": {
+   "dry_run": "Only show the moves (default false)",
+   "from": "Position (format: see instructions)",
+   "grid": "e.g. \"1/16\", \"1/8\". Omitted: 1/16, or 1/8 when a swung source gives more notes a groove there (the result says which)",
+   "notes": "Only these note ids (from get_selection or get_notes). All must still be on the track, else nothing is changed.",
+   "section": "Cycle marker name: its range instead of from/to",
+   "sensitivity": "Audio source: 0-1, default 0.5",
+   "source": "Track id, index or name",
+   "source_from": "Position (format: see instructions)",
+   "source_parts": "Source parts: unmuted (default) or all; the target is not affected. Part mute only, not the channel's mute or solo",
+   "source_pitches": "",
+   "source_to": "Position (format: see instructions)",
+   "strength": "0-1, default 1",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name",
+   "velocity": "Also follow the source's accents (default false)"
+  },
+  "required": [
+   "track",
+   "source"
+  ]
+ },
+ "transport": {
+  "title": "Transport and play position",
+  "description": "Start or stop playback, switch recording or cycle on or off, move the project cursor (locate: to 'at'),  or just read where the cursor is (position). Every answer includes the cursor position. The locators are  left as they were.",
+  "params": {
+   "action": "What to do",
+   "at": "Position (format: see instructions)",
+   "state": "For record/cycle: on (default) or off"
+  },
+  "required": [
+   "action"
+  ]
+ },
+ "try_mix_experiment": {
+  "title": "Try a change on a passage, measured and reversible",
+  "description": "An A/B experiment from a review_mix finding, measured on the mix of [from, to) before and after  (loudness change, difference_db, peak, crest, stereo correlation and, with 'band', that band's level).  kind dip (default): lower one track by 'amount' dB (default -2, -0.5 to -12) only in the passage with  volume automation (one undo step; the lane is kept outside the range). kind eq_cut: a cut of 'am",
+  "params": {
+   "amount": "Change in dB, -0.5 to -12 (default -2 for dip, -3 for eq_cut)",
+   "band": "Band to report before and after (eq_cut: where to cut without freq_hz)",
+   "confirm_whole_track": "eq_cut: apply it although it changes the whole track (else a preview only)",
+   "eq_band": "eq_cut: the channel EQ band to use, 1-4 (default: a free band, else the one doing least)",
+   "freq_hz": "eq_cut: centre of the cut, 20 to 20000 Hz",
+   "from": "Position (format: see instructions)",
+   "kind": "dip: level in the passage only (default); eq_cut: channel EQ, whole track",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "tune_to_target": {
+  "title": "tune_to_target",
+  "description": "tune_to_target",
+  "params": {
+   "change": "Change of the measurement from the baseline (LU, or dB for a band), e.g. -2",
+   "compare_mix": "Render the full mix before and after (two more renders)",
+   "control": "",
+   "dry_run": "Only the plan: the control, its range, what is measured and how many renders at most; nothing is rendered or changed",
+   "from": "Position (format: see instructions)",
+   "keep_best": "Keep the closest value when the target is not reached (default: put the control back)",
+   "max_renders": "Every render counts (default 6, at most 16)",
+   "measure": "default track: render the track on its own",
+   "metric": "loudness (default) or a band: sub, bass, low_mid, mid, high_mid, presence, brilliance",
+   "range": "[lowest, highest] the control may take (its unit)",
+   "render_spread": "How the normal render variation is known. stored (default): a matching stored baseline, never an extra render; auto: else one repeat render if the budget leaves 3 trials; measure: always one repeat render; off",
+   "repeat_baseline": "Older form: true = render_spread measure, false = off",
+   "section": "Cycle marker name: its range instead of from/to",
+   "target": "Instead of change: the absolute measurement to reach (LUFS, or dB for a band)",
+   "to": "Position (format: see instructions)",
+   "tolerance": "Default 0.5",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "undo": {
+  "title": "Undo or redo",
+  "description": "Undo the last edit steps in Cubase (or redo them with redo: true), e.g. to go back after listening.",
+  "params": {
+   "redo": "Redo instead of undo",
+   "steps": "Number of steps, 1..50, default 1"
+  },
+  "required": []
+ },
+ "update_events": {
+  "title": "Rename, trim, mute, volume, fades, pitch and time stretch of parts and audio events",
+  "description": "Change parts and audio events (ids from project_overview, which also shows these values): name; start and  end trim them (audio events: start and end, the audio stays where it is in the project, so a later  start cuts the beginning off and an earlier one brings back audio cut before; MIDI parts: end); muted  (parts and audio events); volume_db (-inf..+6 dB, null = silent), fade_in and fade_out (au",
+  "params": {
+   "changes": ""
+  },
+  "required": [
+   "changes"
+  ]
+ },
+ "update_track": {
+  "title": "Rename, move, delete a track or switch its Track Version",
+  "description": "Rename a track, move it into a folder track (folder: the folder's name or id; null = out of any  folder, to the top level; it goes to the end of the folder and keeps its parts and its channel), or  delete it together with all its parts (delete: true). One undo step. version: make one of the track's  Track Versions the active one (its index or name, as project_overview lists them); Cubase's own  \\\"",
+  "params": {
+   "delete": "Delete the track",
+   "folder": "Folder track to move into; null = top level",
+   "name": "New name",
+   "track": "Track id, index or name",
+   "version": "Track Version to activate: index (1 = first) or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "wait_for_event": {
+  "title": "Wait for the user",
+  "description": "Wait until something happens in Cubase that you did not cause: the user edits the project, changes the  mixer, selects something, starts or stops playback, opens another project; another client changes something or finishes a render. Use it when  the user says they will do something in Cubase first (\\\"I'll select the notes\\\", \\\"tell me when I've  recorded the take\\\"). Returns the event(s) and a cu",
+  "params": {
+   "cursor": "Wait for what comes after this cursor (from get_events or an earlier wait); default: from now",
+   "timeout_s": "Longest wait in seconds (default 120, at most 600)",
+   "types": "Only these event types (default: all)"
+  },
+  "required": []
+ },
+ "watch_sound": {
+  "title": "Compare a sound before and after a tweak",
+  "description": "Keep a track's sound available while the user tweaks a plug-in by hand, then compare it with the result on the  same range. pin: renders the track over [from, to) (default between the locators) as 'before' and, with  'slot', reads the parameters of that insert plug-in ('params': name filters); says what the host can observe.  check: reads the parameters twice (no render): what changed in the plug-",
+  "params": {
+   "action": "",
+   "baseline": "pin: a measure_render_variation baseline of this track and range, to qualify small differences",
+   "from": "Position (format: see instructions)",
+   "params": "pin: parameter name filters (substrings); default all",
+   "pin": "check, capture, stop: the pin id",
+   "section": "Cycle marker name: its range instead of from/to",
+   "slot": "pin: insert slot 1-16 of the plug-in, or \"instrument\" for the instrument of an instrument track, whose parameters to watch (optional: without it only the audio is compared)",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "action"
+  ]
+ },
+ "write_arranger": {
+  "title": "Add or delete arranger sections",
+  "description": "Native arranger events on Cubase's arranger track, in one undo step: add [{name, from, to}] or  from_markers (every cycle marker becomes a section with its name and range), delete [section ids].  Creates the arranger track when missing (an undo step of its own). A new section may not overlap an  existing one. Nothing on other tracks moves: the linear arrangement stays as it is. dry_run: the plan.",
+  "params": {
+   "add": "",
+   "delete": "",
+   "dry_run": "Preview only",
+   "from_markers": "Add a section for every cycle marker"
+  },
+  "required": []
+ },
+ "write_arranger_chain": {
+  "title": "Build, edit and switch arranger chains",
+  "description": "Arranger chains (play orders) on Cubase's arranger track: which sections play in which order and how often.  chain: the chain's name (missing: it is created, empty or as a copy of copy_from; omitted: the active chain).  entries [{section (id or name from get_arranger), repeats (1..999, default 1)}] replace the chain's entries;  a section twice in a row becomes one entry with the repeats added, as ",
+  "params": {
+   "activate": "Make it the active chain (the one arranger mode plays)",
+   "arranger_mode": "Arranger mode on or off",
+   "chain": "Chain name; created when missing. Omitted: the active chain",
+   "copy_from": "Create the chain as a copy of this chain",
+   "delete": "Delete the chain",
+   "dry_run": "Preview only",
+   "entries": "",
+   "rename": "New name of the chain"
+  },
+  "required": []
+ },
+ "write_automation": {
+  "title": "Write automation",
+  "description": "Write automation points and ramps (fades, swells, pan sweeps, filter sweeps) for a track's volume, pan or  mute, or with 'target' (from list_automation_targets) a send level (dB) or an insert plug-in parameter  ('value' as the plug-in shows it, e.g. \\\"2.5 kHz\\\", \\\"On\\\", or 'normalized' 0..1), in one undo step. Positions: 'pos', or 'start' beats after the top-level 'start'. mode 'replace' first rem",
+  "params": {
+   "dry_run": "Only preview the points that would be removed and added",
+   "from": "Position (format: see instructions)",
+   "keep_outside": "replace: keep the curve outside the range exactly (guard points at the edges); default true",
+   "mode": "default add",
+   "param": "default volume",
+   "points": "",
+   "ramps": "",
+   "read": "Track automation read (R): on by default",
+   "remove_lane": "Remove the parameter's whole lane with its points (one undo step), as Cubase's Remove Parameter does; no points or ramps with it",
+   "section": "Cycle marker name: its range instead of from/to",
+   "start": "Position (format: see instructions)",
+   "target": "",
+   "to": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track"
+  ]
+ },
+ "write_chords": {
+  "title": "Write chords on the chord track",
+  "description": "Put chords on Cubase's chord track as native chord events, in one undo step: chords [{pos, chord}]  with names such as \\\"Am7\\\", \\\"C/E\\\", \\\"F#m7b5\\\", \\\"Bbmaj7\\\", \\\"Gsus4\\\", \\\"Dm9\\\" (inversions and slash  basses with '/'), or {pos, root, intervals (semitones above the root, e.g. [4, 7, 10, 13] for a 7b9),  bass}. mode add (default) refuses a position that already has a chord; mode replace with from ",
+  "params": {
+   "chords": "",
+   "dry_run": "Preview only",
+   "from": "Position (format: see instructions)",
+   "mode": "default add",
+   "section": "Cycle marker name: its range instead of from/to",
+   "to": "Position (format: see instructions)"
+  },
+  "required": []
+ },
+ "write_controllers": {
+  "title": "Write MIDI controllers",
+  "description": "Write controller data onto a MIDI or instrument track: single events (CC, pitch bend, aftertouch, poly  pressure, program change) and ramps (e.g. a filter sweep or a volume swell, as points every 'resolution'  beats). Positions are beats after 'start' or absolute 'pos'. mode 'replace' first removes the existing  events of the written lanes (and of the lanes in 'clear') in [start, start + length); ",
+  "params": {
+   "clear": "Lanes to clear in replace mode",
+   "events": "",
+   "length": "Length of the range in beats (default: up to the last event)",
+   "mode": "add (default) or replace",
+   "ramps": "",
+   "start": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "start"
+  ]
+ },
+ "write_markers": {
+  "title": "Add, change or delete markers",
+  "description": "Add markers (with 'end': a cycle marker = section), move/rename/resize existing ones by id, or delete  them, in one undo step. Moving a cycle marker without 'end' keeps its length. Creates the marker track  (own undo step) when the project has none.",
+  "params": {
+   "add": "",
+   "delete": "",
+   "update": ""
+  },
+  "required": []
+ },
+ "write_notes": {
+  "title": "Write MIDI notes",
+  "description": "Write notes onto a MIDI or instrument track. Note start is given in beats after 'start' (0, 0.5, 1.25 ...) or as an  absolute 'pos'; length in beats. The notes go into the part under 'start' or the part ending exactly there (which  is extended); otherwise a new part spanning whole bars is created. mode 'replace' first removes the notes that start  in [start, start + length) - use it to rewrite a s",
+  "params": {
+   "length": "Length of the range in beats, > 0 (default: up to the end of the last note; required for replace without notes)",
+   "mode": "add (default) or replace",
+   "notes": "",
+   "start": "Position (format: see instructions)",
+   "track": "Track id, index or name"
+  },
+  "required": [
+   "track",
+   "start",
+   "notes"
+  ]
+ }
+}
