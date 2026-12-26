@@ -397,7 +397,7 @@
   "params": {
    "confirm": "Render and write (default false: preview only)",
    "encode": "Codec previews to make and check",
-   "folder": "Output folder (absolute; default ~/Music/Cubase MCP Deliveries/<project>)",
+   "folder": "Output folder (absolute; default ~/Music/Nuendo MCP Deliveries/<project>)",
    "from": "Position (format: see instructions)",
    "overwrite": "Replace existing files of the same name (default false: refused)",
    "section": "Cycle marker name: its range instead of from/to",
@@ -894,7 +894,7 @@
  },
  "revert_changes": {
   "title": "Take a change set back",
-  "description": "Take back a change set while keeping what the user did since. First call without confirm: a plan,  per change: restore (mixer, sends, EQ, plug-in values: only where the value is still what the set  left; a value the user changed since is a conflict and stays), undo (only if nothing else changed  since: the project's content is compared with how the set left it, and later cubase-mcp undo steps  blo",
+  "description": "Take back a change set while keeping what the user did since. First call without confirm: a plan,  per change: restore (mixer, sends, EQ, plug-in values: only where the value is still what the set  left; a value the user changed since is a conflict and stays), undo (only if nothing else changed  since: the project's content is compared with how the set left it, and later Nuendo MCP Reader undo steps  blo",
   "params": {
    "change_set": "Id from begin_changes, a change result or list_changes",
    "confirm": "Apply the plan (default false: only show it)",

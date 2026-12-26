@@ -146,7 +146,7 @@ python -B -m unittest discover -s . -p 'test_*.py'   # 36 项测试，无需宿�
 
 - **[cubase-mcp](https://github.com/johannhartmann/cubase-mcp)**，作者
   [@johannhartmann](https://github.com/johannhartmann) —— Apache License 2.0。Reader 插件是他的 VST3 扩展的
-  修改版；15 个被修改的文件及其用途列在 [UPSTREAM.md](UPSTREAM.md)，完整差异见
+  修改版；52 个被修改的文件及其用途列在 [UPSTREAM.md](UPSTREAM.md)，完整差异见
   [patches/nuendo13-reader.patch](patches)。
 - **[NeoCP](https://github.com/neox69/NeoCP)**，作者 [@neox69](https://github.com/neox69) —— MIT License。
   作为未修改的运行时依赖使用，它提供的 MIDI Remote 通道让稳定的宿主写入成为可能。

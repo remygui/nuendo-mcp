@@ -36,6 +36,16 @@ header or at the changed site.
 | `source/save_plan.h` | Save-plan rules |
 | `source/tools.cpp` | Tool implementations and access checks |
 | `source/version.h` | Factory vendor and product strings |
+| `source/host_bridge.cpp` | Host bridge text |
+| `source/introspect.h` | Declarations for the introspection changes |
+| `source/mix_setup.h` | Mix-setup text |
+| `source/revert_plan.h` | Revert-plan text |
+| `source/stdio_bridge.cpp` | stdio transport text |
+| `source/tools.h` | Tool declarations and text |
+| `source/verified_builds.h` | Verified-build text |
+| `source/watch.cpp` | Watch text |
+| `source/windows_stdio.cpp` | Windows stdio text |
+| `.agents/skills/**` (28 files) | Embedded agent-skill text |
 | `tests/abi_test.cpp` | Test updated for the Nuendo 13 slot layout |
 
 The plug-in binary is **not** distributed in this repository. Build it from upstream 1.0.2 plus the
@@ -54,6 +64,21 @@ The factory vendor string is **`KY Audio`** and the factory URL points at this r
 (`https://github.com/remygui/nuendo-mcp`), so the plug-in no longer presents itself under the upstream
 vendor name in the host's plug-in list. The class ID is unchanged by this, which is why an existing
 project still resolves the plug-in after the rename.
+
+### Deliberately unchanged identifiers
+
+Renaming these would break a running installation, so they still carry the upstream name even though
+the product is called Nuendo MCP Reader everywhere the user or the assistant can see it:
+
+| Identifier | Why it stays |
+|---|---|
+| `~/Library/Application Support/cubase-mcp/` | Holds `access.json`, the access mode and the local key. The plug-in and the unified layer both read this path; a rename needs a coordinated migration or the access mode silently drops to `observe`. |
+| `~/Library/Caches/cubase-mcp/` and `/tmp/cubase-mcp-*` | Working files, renders and temporary decode files. |
+| `cubase-mcp/mix-setup` | Resource format identifier exchanged with clients. |
+| `x-cubase-mcp-key` | HTTP header that carries the client key. |
+| `{"name": "cubase-mcp"}` in `serverInfo` | Protocol-level server identity. |
+| `CUBASE_MCP_*` environment variables | Read by the plug-in; the launcher and this documentation use the same names. |
+| `cubase-mcp-stdio` | Name of the separate stdio helper program. |
 
 ## 2. NeoCP — MIT License
 

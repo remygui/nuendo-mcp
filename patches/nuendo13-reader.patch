@@ -15803,7 +15803,13 @@ diff -ruN a/source/compat.h b/source/compat.h
  	std::string arch;      // arm64 / x86_64
 diff -ruN a/source/cubase_abi.h b/source/cubase_abi.h
 --- a/source/cubase_abi.h	2026-12-22 22:01:22
-+++ b/source/cubase_abi.h	2026-12-26 14:30:44
++++ b/source/cubase_abi.h	2026-12-26 22:08:54
+@@ -1,4 +1,4 @@
+-// Every Cubase internal that cubase-mcp depends on: vtable slots, field offsets (functions and data are
++// Every Cubase internal that Nuendo MCP Reader depends on: vtable slots, field offsets (functions and data are
+ // looked up by id in abi_fingerprints.inc).
+ // Worked out for Cubase Pro 16.0.5.174, macOS arm64 (docs/internals.md). Nothing else in the code may hard-code
+ // such a number. Each group names its stability tier (docs/robustness.md, section 1); compat.cpp lists which
 @@ -123,8 +123,8 @@
  constexpr Abi::Method GetValue {"ICurvePoint::getValue", 7};      // normalized double
  constexpr Abi::Method SetValue {"ICurvePoint::setValue", 8};
@@ -15833,9 +15839,30 @@ diff -ruN a/source/cubase_abi.h b/source/cubase_abi.h
  constexpr Abi::Method SetPath {"PArrangement::setPath", 28};               // (FNPath* or null)
  constexpr Abi::Method DesktopIsModal {"UDesktop::isModal", 120};           // () -> bool, a dialog is open
  } // namespace DocSlot
+diff -ruN a/source/host_bridge.cpp b/source/host_bridge.cpp
+--- a/source/host_bridge.cpp	2026-12-22 22:01:22
++++ b/source/host_bridge.cpp	2026-12-26 22:08:54
+@@ -177,7 +177,7 @@
+ 	}
+ 	if (!host)
+ 	{
+-		r.error = "Cubase project plugin host not available (is the Cubase MCP extension active?)";
++		r.error = "Cubase project plugin host not available (is the Nuendo MCP Reader extension active?)";
+ 		return r;
+ 	}
+ 
 diff -ruN a/source/introspect.cpp b/source/introspect.cpp
 --- a/source/introspect.cpp	2026-12-22 22:01:22
-+++ b/source/introspect.cpp	2026-12-24 16:05:19
++++ b/source/introspect.cpp	2026-12-26 22:08:54
+@@ -248,7 +248,7 @@
+ 		return "";
+ 	std::string secs = std::to_string (s.silentMs / 1000);
+ 	if (s.ownOperationMs > 0)
+-		return "Cubase is still busy with an earlier operation of cubase-mcp (" + std::to_string (s.ownOperationMs / 1000) +
++		return "Cubase is still busy with an earlier operation of Nuendo MCP Reader (" + std::to_string (s.ownOperationMs / 1000) +
+ 		       " s so far, an export runs as long as the audio): try again when it is done. Nothing was changed.";
+ 	return "Cubase's main thread has not answered for " + secs + " s (busy or blocked, e.g. a plug-in still computing): "
+ 	       "nothing was sent to it and nothing was changed. cubase_status shows when it answers again.";
 @@ -348,7 +348,15 @@
  	for (size_t i = 0; i + 1 < sizeof (buf); ++i) // byte by byte: never past the end of a mapping
  		if (!safeRead (n + i, buf + i, 1) || !buf[i])
@@ -15885,9 +15912,75 @@ diff -ruN a/source/introspect.cpp b/source/introspect.cpp
  	if (!f)
  		return {{"error", "cannot read " + path}};
  	std::stringstream ss;
+diff -ruN a/source/introspect.h b/source/introspect.h
+--- a/source/introspect.h	2026-12-22 22:01:22
++++ b/source/introspect.h	2026-12-26 22:08:54
+@@ -65,7 +65,7 @@
+ bool onMain (void (*fn) (void*), void* ctx);
+ 
+ /** How long Cubase's main thread has been silent (ms; 0 = it answered within the last half second, or not watched
+- *  yet), and for how long one of cubase-mcp's own operations has been running on it (0 = none). Never block. */
++ *  yet), and for how long one of Nuendo MCP Reader's own operations has been running on it (0 = none). Never block. */
+ struct MainThreadState
+ {
+ 	int64_t silentMs = 0;
+@@ -78,7 +78,7 @@
+ /** The heartbeat timer on the main queue: off with the last plug-in instance (no timer may point into code Cubase
+  *  can unload), on again with the next. */
+ void heartbeat (bool on);
+-/** Main thread: one of cubase-mcp's own operations begins or ends (a refusal then says so instead of blaming Cubase). */
++/** Main thread: one of Nuendo MCP Reader's own operations begins or ends (a refusal then says so instead of blaming Cubase). */
+ void ownOperation (bool begin);
+ 
+ } // namespace CubaseMcp::Introspect
 diff -ruN a/source/mcp_server.cpp b/source/mcp_server.cpp
 --- a/source/mcp_server.cpp	2026-12-22 22:01:22
-+++ b/source/mcp_server.cpp	2026-12-24 10:50:51
++++ b/source/mcp_server.cpp	2026-12-26 22:08:54
+@@ -105,7 +105,7 @@
+ 		v.push_back (s);
+ 	return v;
+ }
+-static json serverInfo () { return {{"name", "cubase-mcp"}, {"title", "Cubase MCP"}, {"version", CUBASE_MCP_VERSION_STR}}; }
++static json serverInfo () { return {{"name", "cubase-mcp"}, {"title", "Nuendo MCP Reader"}, {"version", CUBASE_MCP_VERSION_STR}}; }
+ 
+ //------------------------------------------------------------------------
+ // JSON-RPC
+@@ -118,7 +118,7 @@
+ 
+ static json rpcErrorData (const json& id, const json& error) { return {{"jsonrpc", "2.0"}, {"id", id}, {"error", error}}; }
+ 
+-/** events/poll and events/stream: name and arguments known and valid, the user has not paused Cubase MCP */
++/** events/poll and events/stream: name and arguments known and valid, the user has not paused Nuendo MCP Reader */
+ static bool eventsRequest (const json& params, std::string& name, json& args, json& err)
+ {
+ 	name = params.value ("name", "");
+@@ -136,7 +136,7 @@
+ 	if (Tools::pausedFor (Tools::client ()))
+ 	{
+ 		err = {{"code", kForbidden}, {"message", "Forbidden"},
+-		       {"data", {{"reason", Tools::paused () ? "the user paused Cubase MCP" : "the user paused Cubase MCP for this client"}}}};
++		       {"data", {{"reason", Tools::paused () ? "the user paused Nuendo MCP Reader" : "the user paused Nuendo MCP Reader for this client"}}}};
+ 		return false;
+ 	}
+ 	return true;
+@@ -691,7 +691,7 @@
+ }
+ 
+ /** events/stream (Events extension, push): one subscription per request, as an SSE response that stays open:
+- *  active, then each event, heartbeats in between; terminated when the user pauses Cubase MCP. */
++ *  active, then each event, heartbeats in between; terminated when the user pauses Nuendo MCP Reader. */
+ static void streamEvents (Socket fd, const json& msg, bool sseOk)
+ {
+ 	const json id = msg["id"];
+@@ -748,7 +748,7 @@
+ 		{
+ 			note ("notifications/events/terminated",
+ 			      {{"error", {{"code", kForbidden}, {"message", "Forbidden"},
+-			                  {"data", {{"reason", Tools::paused () ? "the user paused Cubase MCP" : "the user paused Cubase MCP for this client"}}}}}});
++			                  {"data", {{"reason", Tools::paused () ? "the user paused Nuendo MCP Reader" : "the user paused Nuendo MCP Reader for this client"}}}}}});
+ 			break;
+ 		}
+ 		Events::wait (cursor, 1000, filter, [&] { return gone = gone || peerGone (fd); });
 @@ -1075,8 +1075,8 @@
  	std::lock_guard<std::mutex> lock (s.m);
  	if (s.refs++ > 0)
@@ -15899,6 +15992,18 @@ diff -ruN a/source/mcp_server.cpp b/source/mcp_server.cpp
  		if (int p = atoi (e); p > 0 && p < 65536)
  			gPort = p;
  #ifdef _WIN32
+diff -ruN a/source/mix_setup.h b/source/mix_setup.h
+--- a/source/mix_setup.h	2026-12-22 22:01:22
++++ b/source/mix_setup.h	2026-12-26 22:08:54
+@@ -341,7 +341,7 @@
+ 	if (!r.is_object () || r.value ("format", std::string ()) != kFormat)
+ 		throw std::runtime_error (std::string ("not a mix setup (format must be \"") + kFormat + "\")");
+ 	if (!r.contains ("version") || !r["version"].is_number_integer () || r["version"].get<int> () > kVersion)
+-		throw std::runtime_error ("mix setup version " + r.value ("version", json ()).dump () + " is newer than this cubase-mcp reads (" + std::to_string (kVersion) + ")");
++		throw std::runtime_error ("mix setup version " + r.value ("version", json ()).dump () + " is newer than this Nuendo MCP Reader reads (" + std::to_string (kVersion) + ")");
+ 	if (!r.contains ("channels") || !r["channels"].is_array () || r["channels"].empty ())
+ 		throw std::runtime_error ("the mix setup has no channels");
+ 	return r;
 diff -ruN a/source/plugin.cpp b/source/plugin.cpp
 --- a/source/plugin.cpp	2026-12-22 22:01:22
 +++ b/source/plugin.cpp	2026-12-26 21:42:04
@@ -15982,7 +16087,7 @@ diff -ruN a/source/plugin.cpp b/source/plugin.cpp
  END_FACTORY
 diff -ruN a/source/project_api.cpp b/source/project_api.cpp
 --- a/source/project_api.cpp	2026-12-22 22:01:22
-+++ b/source/project_api.cpp	2026-12-26 13:09:04
++++ b/source/project_api.cpp	2026-12-26 22:08:54
 @@ -1,6 +1,9 @@
  // SPDX-License-Identifier: Apache-2.0
  // Copyright 2026 Johann-Peter Hartmann
@@ -16046,6 +16151,15 @@ diff -ruN a/source/project_api.cpp b/source/project_api.cpp
  		char16_t buf[257] = {0};
  		if (!p)
  			return {};
+@@ -4688,7 +4717,7 @@
+ {
+ 	std::string path = devicePath (automation, owner);
+ 	if (path.empty ())
+-		throw std::runtime_error ("cubase-mcp cannot name this device for Cubase on this build (its path below the channel is "
++		throw std::runtime_error ("Nuendo MCP Reader cannot name this device for Cubase on this build (its path below the channel is "
+ 		                          "not readable); nothing was changed and no lane was created");
+ 	void* ex = Introspect::subobject (automation, "Steinberg::IAutomationEx");
+ 	if (!ex)
 @@ -4992,7 +5021,11 @@
  	std::string major = v.substr (0, v.find ('.'));
  	std::vector<std::string> candidates {std::string (home) + "/Library/Preferences/Steinberg MediaBay Server/mediabay3.db"};
@@ -16058,6 +16172,51 @@ diff -ruN a/source/project_api.cpp b/source/project_api.cpp
  #endif
  	std::string best;
  	std::filesystem::file_time_type newest {};
+@@ -5465,7 +5498,7 @@
+ 		json list = json::array ();
+ 		auto all = paramsOf (ctl, slot);
+ 		if (slot == 0 && all.empty ())
+-			throw std::runtime_error ("the instrument " + valueString (et) + " exposes no parameters cubase-mcp can read on this Cubase build");
++			throw std::runtime_error ("the instrument " + valueString (et) + " exposes no parameters Nuendo MCP Reader can read on this Cubase build");
+ 		// which parameters have an automation lane (they move by themselves while the track reads automation)
+ 		void* automation = vcall<void*> (iface (t->po, "Steinberg::ITrack"), AutoSlot::Automation);
+ 		const auto lanes = lanesOf (automation);
+@@ -5495,7 +5528,7 @@
+ 		void* et = loadedFx (ctl, t, slot);
+ 		auto all = paramsOf (ctl, slot);
+ 		if (slot == 0 && all.empty ())
+-			throw std::runtime_error ("the instrument " + valueString (et) + " exposes no parameters cubase-mcp can write on this Cubase build");
++			throw std::runtime_error ("the instrument " + valueString (et) + " exposes no parameters Nuendo MCP Reader can write on this Cubase build");
+ 		json changed = applyParams (all, args.value ("params", json::array ()));
+ 		return json {{"plugin", valueString (et)}, {"slot", slot == 0 ? json ("instrument") : json (slot)}, {"changed", changed}};
+ 	});
+@@ -5559,7 +5592,7 @@
+  *  audio runs through it while something is registered with its spectrum display: the EQ view registers when it
+  *  opens (eqs:fftUseCount, VstCtrlEQ "enableSpectrum"); after one processed block the EQ follows every change, also
+  *  once the view is gone. Cubase processes nothing while the transport stands still and the channel is silent, so
+- *  cubase-mcp registers when it sets the EQ and unregisters after the next render (releaseEqUsers), when the EQ has
++ *  Nuendo MCP Reader registers when it sets the EQ and unregisters after the next render (releaseEqUsers), when the EQ has
+  *  certainly processed audio. Playback in Cubase wakes it as well. */
+ void* eqUsers (void* ctl) { return lookupValue (ctl, "eqs:fftUseCount", nullptr); }
+ 
+@@ -5569,7 +5602,7 @@
+ 		editValue (users, MixSlot::SetValue, std::max<int32> (0, vcall<int32> (users, MixSlot::GetValue) + delta));
+ }
+ 
+-std::set<std::string> gEqUsers; // tracks ("trk_...") registered by cubase-mcp, released after the next render (main thread)
++std::set<std::string> gEqUsers; // tracks ("trk_...") registered by Nuendo MCP Reader, released after the next render (main thread)
+ 
+ json eqJson (void* ctl)
+ {
+@@ -6612,7 +6645,7 @@
+ 		tag = pluginTag (*a.plug);
+ 	}
+ 	if (!owner || (k == "send" && !a.sendVolume))
+-		throw std::runtime_error ("cubase-mcp cannot find the device that owns this " + k + "'s automation on this Cubase build; nothing was changed");
++		throw std::runtime_error ("Nuendo MCP Reader cannot find the device that owns this " + k + "'s automation on this Cubase build; nothing was changed");
+ 	a.owner = owner;
+ 	a.tag = tag;
+ 	a.lane = laneFor (lanesOf (a.automation), owner, tag);
 @@ -8522,6 +8555,108 @@
  	});
  }
@@ -16167,6 +16326,15 @@ diff -ruN a/source/project_api.cpp b/source/project_api.cpp
  json projectBrief ()
  {
  	json r = run ([&] {
+@@ -8547,7 +8682,7 @@
+ 	});
+ }
+ 
+-/** A hash of what Cubase's undo history covers that cubase-mcp can read: tracks (order, names, folders), parts and
++/** A hash of what Cubase's undo history covers that Nuendo MCP Reader can read: tracks (order, names, folders), parts and
+  *  audio events (position, length, mute, name), notes (pitch, position, length, velocity, channel), markers, tempo
+  *  and time signatures. Equal before and after = nothing of that changed in between. */
+ std::string fingerprint (const TimeMap& tm, bool stable)
 @@ -9027,7 +9162,24 @@
  	Document d;
  	if (!Introspect::readSafe (Abi::dataRef ("GApplication::instance"), &d.app, sizeof (void*)) || !Abi::plausibleObject (d.app, 59))
@@ -16204,6 +16372,18 @@ diff -ruN a/source/project_api.h b/source/project_api.h
  nlohmann::json projectBrief ();            // {open, id, name, tracks} of the open project; open false without one
  std::string projectId ();                 // the open project (changes when another project is active)
  std::string fingerprint (const TimeMap& tm, bool stable = false); // content hash: tracks, parts, notes, markers, tempo, signatures
+diff -ruN a/source/revert_plan.h b/source/revert_plan.h
+--- a/source/revert_plan.h	2026-12-22 22:01:22
++++ b/source/revert_plan.h	2026-12-26 22:08:54
+@@ -1,7 +1,7 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // Copyright 2026 Johann-Peter Hartmann
+ // Whether a change set may be taken back by undoing its steps in Cubase (revert_changes). Pure data, no Cubase: the
+-// records come from cubase-mcp's change history (tests/unit_test.cpp calls it directly, issue #46).
++// records come from Nuendo MCP Reader's change history (tests/unit_test.cpp calls it directly, issue #46).
+ #pragma once
+ #include <climits>
+ #include <string>
 diff -ruN a/source/save_plan.h b/source/save_plan.h
 --- a/source/save_plan.h	2026-12-22 22:01:22
 +++ b/source/save_plan.h	2026-12-26 13:11:24
@@ -16255,9 +16435,47 @@ diff -ruN a/source/save_plan.h b/source/save_plan.h
  	if (s.otherVersion)
  		throw std::runtime_error ("this project was last saved by another version of Cubase, and saving would replace it in this version's format; Cubase asks "
  		                          "the user about that: they save it once in Cubase, or use copy: true");
+diff -ruN a/source/stdio_bridge.cpp b/source/stdio_bridge.cpp
+--- a/source/stdio_bridge.cpp	2026-12-22 22:01:22
++++ b/source/stdio_bridge.cpp	2026-12-26 22:08:54
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // Copyright 2026 Johann-Peter Hartmann
+-// cubase-mcp-stdio: the MCP stdio transport for cubase-mcp. Some clients (Claude Desktop, .mcpb bundles) start
++// cubase-mcp-stdio: the MCP stdio transport for Nuendo MCP Reader. Some clients (Claude Desktop, .mcpb bundles) start
+ // local servers as processes and talk to them over stdin/stdout; the server itself lives inside Cubase and speaks
+ // Streamable HTTP on 127.0.0.1:7720. This bridge forwards every message as one POST and writes what comes back
+ // (a JSON answer or the events of an SSE stream: progress, then the result) to stdout, one message per line.
+@@ -68,7 +68,7 @@
+ static std::string offlineText ()
+ {
+ 	return "Cubase is not reachable on 127.0.0.1:" + std::to_string (gPort) +
+-	       ". Start Cubase and activate Cubase MCP under Project Plug-ins (right zone); the tools appear then.";
++	       ". Start Cubase and activate Nuendo MCP Reader under Project Plug-ins (right zone); the tools appear then.";
+ }
+ 
+ static json rpcError (const json& id, int code, const std::string& msg)
+@@ -172,7 +172,7 @@
+ 		       {"result",
+ 		        {{"protocolVersion", v},
+ 		         {"capabilities", capabilities},
+-		         {"serverInfo", {{"name", "cubase-mcp"}, {"title", "Cubase MCP"}, {"version", CUBASE_MCP_VERSION_STR}}},
++		         {"serverInfo", {{"name", "cubase-mcp"}, {"title", "Nuendo MCP Reader"}, {"version", CUBASE_MCP_VERSION_STR}}},
+ 		         {"instructions", offlineText ()}}}});
+ 		watchForServer ();
+ 	}
+@@ -475,7 +475,7 @@
+ 
+ static void usage ()
+ {
+-	printf ("cubase-mcp-stdio %s: connects an MCP client that speaks stdio to Cubase MCP inside Cubase.\n\n"
++	printf ("cubase-mcp-stdio %s: connects an MCP client that speaks stdio to Nuendo MCP Reader inside Cubase.\n\n"
+ 	        "usage: cubase-mcp-stdio [--port N]\n\n"
+ 	        "  --port N    port of the extension (default: CUBASE_MCP_PORT or 7720)\n"
+ 	        "  CUBASE_MCP_KEY  the client's key from access.json, for a mode above the default\n"
 diff -ruN a/source/tools.cpp b/source/tools.cpp
 --- a/source/tools.cpp	2026-12-22 22:01:22
-+++ b/source/tools.cpp	2026-12-26 21:42:04
++++ b/source/tools.cpp	2026-12-26 22:08:54
 @@ -44,6 +44,7 @@
  #include "host_classes.h"
  #else
@@ -16266,6 +16484,100 @@ diff -ruN a/source/tools.cpp b/source/tools.cpp
  #include <mach-o/dyld.h>
  #include <signal.h>
  #include <spawn.h>
+@@ -901,10 +902,10 @@
+ static thread_local std::vector<json> tMedia; // content blocks the call attaches on request (preview_audio media: true)
+ static thread_local bool tContentOnly = false; // result_mode "content_only": no structuredContent (issue #73)
+ 
+-/** a stopped call: by the client (cancelled), or by the user pausing Cubase MCP, which the client did not ask for */
++/** a stopped call: by the client (cancelled), or by the user pausing Nuendo MCP Reader, which the client did not ask for */
+ struct Cancelled : std::runtime_error
+ {
+-	Cancelled () : std::runtime_error (accessPaused () ? "stopped: the user paused Cubase MCP" : "cancelled") {}
++	Cancelled () : std::runtime_error (accessPaused () ? "stopped: the user paused Nuendo MCP Reader" : "cancelled") {}
+ };
+ 
+ /** at most n bytes, not cutting a UTF-8 character in two (JSON output refuses half characters) */
+@@ -1089,7 +1090,7 @@
+ 			if (stop)
+ 				break;
+ 			if (!ctx->cancelled && accessPaused ())
+-				ctx->cancelled = true; // the user paused cubase-mcp: stop the render (Cubase removes the partial file)
++				ctx->cancelled = true; // the user paused Nuendo MCP Reader: stop the render (Cubase removes the partial file)
+ 			if (ctx->cancelled && !pressed && ++attempts <= 40)
+ 				MacUI::runOnMainAnyMode ([this] { pressed = MacUI::pressSoleButtonOfNewWindow (before); }, 1000);
+ 			if (!ctx->progress || ctx->cancelled)
+@@ -1169,7 +1170,7 @@
+ 	const char* home = getenv ("HOME");
+ 	std::error_code ec;
+ 	auto canon = [&] (const fs::path& p) { auto c = fs::weakly_canonical (p, ec); return (ec ? p.lexically_normal () : c).string (); };
+-	std::string f = canon (folder) + "/", own = canon (fs::path (home ? home : "/tmp") / "Library/Application Support/cubase-mcp") + "/";
++	std::string f = canon (folder) + "/", own = canon (fs::path (home ? home : "/tmp") / "Library/Application Support/Nuendo MCP Reader") + "/";
+ #endif
+ 	if (f.rfind (own, 0) == 0)
+ 		return std::string (arg) + ": not cubase-mcp's own settings folder (" + own + ")";
+@@ -1708,7 +1709,7 @@
+ 	fs::path cache = fs::weakly_canonical (renderCache (), ec);
+ 	fs::path p = fs::weakly_canonical (fs::path (v.get<std::string> ()), ec);
+ 	if (ec || p.parent_path () != cache || p.filename ().string ().rfind ("render-", 0) != 0 || p.extension () == ".json")
+-		throw std::runtime_error (std::string (what) + " '" + v.get<std::string> () + "' is not a render of Cubase MCP (" + cache.string () +
++		throw std::runtime_error (std::string (what) + " '" + v.get<std::string> () + "' is not a render of Nuendo MCP Reader (" + cache.string () +
+ 		                          "): only those can be previewed or auditioned. analyze_audio measures other files.");
+ 	if (!fs::exists (p, ec))
+ 		throw std::runtime_error (std::string (what) + " '" + p.string () + "' is no longer in the render cache (the newest " +
+@@ -7237,7 +7238,7 @@
+ 
+ /** Encodes one verified WAV to each codec (separate process), decodes it again and compares with the PCM
+  *  source. The source is only read; previews go to previewDir, decoded copies to a temporary folder. */
+-/** replace: whether a file already there may be replaced (cubase-mcp's own cache, or the caller said overwrite);
++/** replace: whether a file already there may be replaced (Nuendo MCP Reader's own cache, or the caller said overwrite);
+  *  otherwise a preview whose name is taken is not written */
+ static json codecPreviews (const std::string& wav, const Audio::Buffer& src, const json& srcResult, const json& codecs, const std::string& previewDir,
+                            bool replace)
+@@ -7581,7 +7582,7 @@
+ 	const std::string homeDir = getenv ("HOME") ? getenv ("HOME") : "";
+ #endif
+ 	fs::path folder = a.contains ("folder") ? fs::u8path (a["folder"].get<std::string> ())
+-	                                         : fs::u8path (homeDir.empty () ? "/tmp" : homeDir) / "Music" / "Cubase MCP Deliveries" / Delivery::safeFileName (project.empty () ? "Project" : project);
++	                                         : fs::u8path (homeDir.empty () ? "/tmp" : homeDir) / "Music" / "Nuendo MCP Deliveries" / Delivery::safeFileName (project.empty () ? "Project" : project);
+ 	if (std::string why = outputFolderRefusal (folder, "folder"); !why.empty ())
+ 		setErrors.push_back (why);
+ 	std::error_code ec;
+@@ -8262,7 +8263,7 @@
+ 			auto& rv = it->second;
+ 			reviewFeed (rv);
+ 			if (pausedFor (client ()))
+-				rv.tracker.stop = "Cubase MCP is paused for this client";
++				rv.tracker.stop = "Nuendo MCP Reader is paused for this client";
+ 			else if (P::projectId () != rv.project)
+ 				rv.tracker.stop = "another project is open";
+ 			state = rv.tracker.state (std::chrono::duration_cast<std::chrono::milliseconds> (std::chrono::system_clock::now ().time_since_epoch ()).count ());
+@@ -9479,7 +9480,7 @@
+ 	              "Take back a change set while keeping what the user did since. First call without confirm: a plan, "
+ 	              "per change: restore (mixer, sends, EQ, plug-in values: only where the value is still what the set "
+ 	              "left; a value the user changed since is a conflict and stays), undo (only if nothing else changed "
+-	              "since: the project's content is compared with how the set left it, and later cubase-mcp undo steps "
++	              "since: the project's content is compared with how the set left it, and later Nuendo MCP Reader undo steps "
+ 	              "block it; never a guessed number of steps), or, when the undo history has other edits on top, "
+ 	              "deleting just the notes, parts and tracks the set created. Discarded plug-in settings cannot come "
+ 	              "back. confirm: true applies the plan and reports what was done, refused or skipped. A confirm applies "
+@@ -9500,7 +9501,7 @@
+ 	              "'notes' to quantize_notes or humanize_notes, or as ids to edit_notes; parts and events go to update_events "
+ 	              "or edit_arrangement by id. Edits never widen to the whole track: if a note has changed since, the edit is "
+ 	              "refused. Several selected tracks can share a name: duplicate_track_names lists them, use the ids. "
+-	              "'unsupported' lists what cubase-mcp cannot read (selected tracks, which editor has focus, the range "
++	              "'unsupported' lists what Nuendo MCP Reader cannot read (selected tracks, which editor has focus, the range "
+ 	              "tool's selection, the play cursor: read it with transport position); that is not the same as nothing "
+ 	              "selected, which is empty: true. Changes nothing.",
+ 	              obj ({{"max_notes", integer ("Return at most this many selected notes (default 500); note_count is always the total")}}),
+@@ -10824,7 +10825,7 @@
+ 	                    {"from", kPos},
+ 	                    {"to", kPos},
+ 	                    {"tail_s", number ("Seconds rendered after 'to' for reverb and delay tails (0..60, default 0), the same for every version")},
+-	                    {"folder", str ("Output folder (absolute; default ~/Music/Cubase MCP Deliveries/<project>)")},
++	                    {"folder", str ("Output folder (absolute; default ~/Music/Nuendo MCP Deliveries/<project>)")},
+ 	                    {"overwrite", boolean ("Replace existing files of the same name (default false: refused)")},
+ 	                    {"encode", {{"type", "array"}, {"items", {{"type", "string"}, {"enum", {"aac", "mp3", "opus"}}}}, {"description", "Codec previews to make and check"}}},
+ 	                    {"confirm", boolean ("Render and write (default false: preview only)")}},
 @@ -11187,7 +11188,18 @@
  		              auto& bridge = HostBridge::instance ();
  		              json r = {{"version", CUBASE_MCP_VERSION_STR}, {"connected", bridge.connected ()}, {"debug_tools", debugEnabled ()}, {"main_thread", main}};
@@ -16321,32 +16633,151 @@ diff -ruN a/source/tools.cpp b/source/tools.cpp
  		{
  			std::string err;
  			try
-@@ -11784,7 +11803,7 @@
+@@ -11784,9 +11803,9 @@
  			e["reason"] = "Only some operations have a Windows implementation. Unavailable dependencies: " + list;
  #else
  			e["status"] = "unavailable";
 -			e["reason"] = "This Cubase build (" + b.version + ") changed what the feature needs (" + list + "). Its tools refuse to run "
 +			e["reason"] = std::string (b.nuendo ? "This Nuendo build (" : "This Cubase build (") + b.version + ") changed what the feature needs (" + list + "). Its tools refuse to run "
  			              "instead of guessing; all other features keep working. Report it with the 'Cubase version report' issue "
- 			              "form and this diagnostics output; an update of cubase-mcp brings it back.";
+-			              "form and this diagnostics output; an update of cubase-mcp brings it back.";
++			              "form and this diagnostics output; an update of Nuendo MCP Reader brings it back.";
  #endif
-@@ -11813,6 +11832,13 @@
- 				              ": every edition runs the same program, but what an edition offers differs.";
+ 		}
+ 		else if (!probeError.empty ())
+@@ -11797,7 +11816,7 @@
+ 		else if (verified)
+ 		{
+ 			e["status"] = "verified";
+-			e["evidence"] = std::string (verified->suite) + " (cubase-mcp " + verified->extension + " at " + verified->commit + ", " +
++			e["evidence"] = std::string (verified->suite) + " (Nuendo MCP Reader " + verified->extension + " at " + verified->commit + ", " +
+ 			                verified->date + ")";
+ 		}
+ 		else if (const Compat::Verified* other = Compat::verifiedOtherVersion (edition))
+@@ -11806,7 +11825,7 @@
+ 			std::string where = Edition::displayName (other->edition);
+ 			std::string here = Edition::displayName (edition);
+ 			std::string passed = "Everything this feature needs was found. This Cubase build (" + b.version + ") passed the live suite " +
+-			                     (where.empty () ? std::string () : "in Cubase " + where + " ") + "with cubase-mcp " + other->extension +
++			                     (where.empty () ? std::string () : "in Cubase " + where + " ") + "with Nuendo MCP Reader " + other->extension +
+ 			                     " from sources " + other->source + " (" + other->commit + ", " + other->date + ")";
+ 			if (edition != other->edition)
+ 				e["reason"] = passed + ", not in " + (here.empty () ? std::string ("this edition (not recognised)") : "Cubase " + here) +
+@@ -11814,6 +11833,13 @@
  			else
  				e["reason"] = passed + ", not with this build (" CUBASE_MCP_VERSION_STR ", sources " + std::string (Compat::sourceHash ()) + ").";
-+		}
+ 		}
 +		else if (b.nuendo)
 +		{
 +			e["status"] = "untested";
 +			e["reason"] = "Everything this feature needs was found in this Nuendo build (" + b.version + ", internals resolved by "
 +			              "their code against the Nuendo 13 fingerprints). Not checked with the live suite: call the tools to find out; "
 +			              "anything missing refuses at call time instead of guessing.";
- 		}
++		}
  		else
  		{
+ 			e["status"] = "untested";
+@@ -13908,11 +13934,11 @@
+ 	const bool handEdited = firstUndo != INT_MAX && Watch::handEdits (true) > uc.handEditsStart;
+ 	// a gap (records evicted from the history) hides what those changes did to the undo history: never undo across it
+ 	const bool historyClean = RevertPlan::historyClean (uc, missing, handEdited, fpNow);
+-	std::string whyNotUndo = missing ? std::to_string (missing) + " of this set's changes are no longer in cubase-mcp's history, so what is "
++	std::string whyNotUndo = missing ? std::to_string (missing) + " of this set's changes are no longer in Nuendo MCP Reader's history, so what is "
+ 	                                   "in Cubase's undo history cannot be checked"
+ 	                         : laterUndo ? (laterSet == id ? std::string ("a change of this set was already taken back by deleting what it wrote, so "
+ 	                                                                    "its undo steps are no longer the newest")
+-	                                                     : "other changes by cubase-mcp (" + laterSet + ") put undo steps among or on top of this set's")
++	                                                     : "other changes by Nuendo MCP Reader (" + laterSet + ") put undo steps among or on top of this set's")
+ 	                                   : "the project changed since this change set (a hand edit or another program): Cubase's "
+ 	                                     "undo history ends with those edits, and undoing would take them back";
+ 
+@@ -14153,12 +14179,12 @@
+ 		if (kind == "unchanged")
+ 			continue;
+ 		plan.push_back ({r.seq, item.summary, "", "unsupported", kind == "failed" ? "the call failed before it changed anything"
+-		                                                                          : "cubase-mcp cannot tell what this changed (" + kind + ")", {}});
++		                                                                          : "Nuendo MCP Reader cannot tell what this changed (" + kind + ")", {}});
+ 	}
+ 
+ 	if (missing)
+ 		plan.push_back ({0, std::to_string (missing) + " of the set's " + std::to_string (recorded) + " changes (the oldest)", "", "unsupported",
+-		                 "no longer in cubase-mcp's history (it keeps the last 500 changes): they cannot be taken back here and the set "
++		                 "no longer in Nuendo MCP Reader's history (it keeps the last 500 changes): they cannot be taken back here and the set "
+ 		                 "cannot be reverted completely; Cubase's Edit > History still lists them",
+ 		                 {}});
+ 	json items = json::array ();
+@@ -14825,13 +14851,13 @@
+ 	std::string who = "the access mode '" + std::string (accessName (mode)) + "' the user set for this client (" + tClient + ")";
+ 	std::string fix = " Nothing was changed. The user decides this in " + accessPath () + "." + (unproven.empty () ? "" : " Note: " + unproven + ".");
+ 	if (mode == Access::Paused)
+-		return std::string ("cubase-mcp is paused") + (c.paused ? " by the user" : " for this client (" + tClient + ")") + "." + fix;
++		return std::string ("Nuendo MCP Reader is paused") + (c.paused ? " by the user" : " for this client (" + tClient + ")") + "." + fix;
+ 	bool reads = !changes;
+ 	if (t.debug && mode != Access::Full) // arbitrary calls into Cubase: as much as any change, and more
+ 		return "Refused by " + who + ": the debug tools need the mode full." + fix;
+ 	if (mode == Access::Observe && !reads)
+ 		return "Refused by " + who + ": " + t.name + " changes the project; this client may only read and listen." + fix;
+-	// files written where the client says (not cubase-mcp's own caches): the user's files, so not for observe
++	// files written where the client says (not Nuendo MCP Reader's own caches): the user's files, so not for observe
+ 	bool writesFiles = (t.name == "export_delivery" && flagArg (a, "confirm")) || (t.name == "export_midi" && !flagArg (a, "dry_run")) ||
+ 	                   (t.name == "check_delivery" && a.is_object () && a.contains ("preview_folder") && a.contains ("encode"));
+ 	if (mode == Access::Observe && writesFiles)
+@@ -14963,7 +14989,7 @@
+ 	if (ctx && ctx->cancelled)
+ 		throw std::runtime_error ("cancelled");
+ 	if (accessPaused ())
+-		throw std::runtime_error ("the user paused Cubase MCP while you waited");
++		throw std::runtime_error ("the user paused Nuendo MCP Reader while you waited");
+ 	if (!got)
+ 		return {{"timed_out", true}, {"cursor", cursor}, {"note", "nothing happened within " + std::to_string ((int)timeout) + " s"}};
+ 	auto b = Events::read (cursor, filter, 20);
+@@ -15306,7 +15332,7 @@
+ 
+ const char* instructions ()
+ {
+-	return "cubase-mcp edits the project that is open in Cubase, live. Typical loop: project_summary (project_overview in small "
++	return "Nuendo MCP Reader edits the project that is open in Cubase, live. Typical loop: project_summary (project_overview in small "
+ 	       "projects) -> read with get_notes -> change with write_notes / edit_notes / edit_time -> export_mix or analyze_audio the section -> take it back "
+ 	       "(see recovery) if it is worse. When the user says \"this\", \"these notes\" or \"here\", read get_selection and "
+ 	       "pass the ids it returns. Formats used by all tools: a position is a bar number (1 = project start, 9.5 = middle of bar 9), "
+diff -ruN a/source/tools.h b/source/tools.h
+--- a/source/tools.h	2026-12-22 22:01:22
++++ b/source/tools.h	2026-12-26 22:08:54
+@@ -1,6 +1,6 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // Copyright 2026 Johann-Peter Hartmann
+-// MCP tools of cubase-mcp: definitions (name, schema, annotations) and handlers.
++// MCP tools of Nuendo MCP Reader: definitions (name, schema, annotations) and handlers.
+ #pragma once
+ 
+ #include "nlohmann/json.hpp"
+@@ -71,9 +71,9 @@
+ void transportAttributed ();
+ std::string transportClient (int withinMs, std::string* key = nullptr, long long sinceMs = -1);
+ long long steadyMs ();
+-/** Whether the user paused Cubase MCP (access.json). */
++/** Whether the user paused Nuendo MCP Reader (access.json). */
+ bool paused ();
+-/** Whether this client may do nothing (the user paused Cubase MCP, or set this client to "paused"). */
++/** Whether this client may do nothing (the user paused Nuendo MCP Reader, or set this client to "paused"). */
+ bool pausedFor (const std::string& client);
+ 
+ /** Server instructions returned by initialize. */
+diff -ruN a/source/verified_builds.h b/source/verified_builds.h
+--- a/source/verified_builds.h	2026-12-22 22:01:22
++++ b/source/verified_builds.h	2026-12-26 22:08:54
+@@ -16,7 +16,7 @@
+ 	const char* uuid;      // LC_UUID of its executable (arm64)
+ 	const char* edition;   // the Cubase edition the suite ran in (edition.h: "pro", "artist", "elements" ...): every
+ 	                       // edition is the same executable, so a run in one verifies no other
+-	const char* extension; // the cubase-mcp version that was checked: verified only for exactly this one
++	const char* extension; // the Nuendo MCP Reader version that was checked: verified only for exactly this one
+ 	const char* commit;    // the commit the checked build was made from
+ 	const char* date;
+ 	const char* suite;     // what was run, with the result
 diff -ruN a/source/version.h b/source/version.h
 --- a/source/version.h	2026-12-22 22:01:22
-+++ b/source/version.h	2026-12-26 21:35:46
++++ b/source/version.h	2026-12-26 22:08:54
 @@ -1,11 +1,13 @@
  // SPDX-License-Identifier: Apache-2.0
  // Copyright 2026 Johann-Peter Hartmann
@@ -16358,10 +16789,35 @@ diff -ruN a/source/version.h b/source/version.h
  #error "CUBASE_MCP_VERSION_STR is set by CMakeLists.txt"
  #endif
 -#define CUBASE_MCP_VENDOR "cubase-mcp"
+-#define CUBASE_MCP_NAME "Cubase MCP"
 +#define CUBASE_MCP_VENDOR "KY Audio"
- #define CUBASE_MCP_NAME "Cubase MCP"
++#define CUBASE_MCP_NAME "Nuendo MCP Reader"
  // VST3 class category under which Cubase 16 lists project plug-ins (Flow Rack). Found in the Cubase binary.
  #define CUBASE_PROJECT_PLUGIN_CLASS "Project Plugin Audio Class"
+diff -ruN a/source/watch.cpp b/source/watch.cpp
+--- a/source/watch.cpp	2026-12-22 22:01:22
++++ b/source/watch.cpp	2026-12-26 22:08:54
+@@ -208,7 +208,7 @@
+ 	bool markers = now["markers"] != gBaseline["markers"], tempo = now["tempo"] != gBaseline["tempo"];
+ 	gBaseline = now;
+ 	if (tracks.empty () && !markers && !tempo)
+-		return; // nothing cubase-mcp reads (automation, controllers, mixer): no event
++		return; // nothing Nuendo MCP Reader reads (automation, controllers, mixer): no event
+ 	std::string summary = "The user edited " + label (now.value ("name", "")) + " in Cubase:";
+ 	std::string sep = " ";
+ 	for (auto& t : tracks)
+diff -ruN a/source/windows_stdio.cpp b/source/windows_stdio.cpp
+--- a/source/windows_stdio.cpp	2026-12-22 22:01:22
++++ b/source/windows_stdio.cpp	2026-12-26 22:08:54
+@@ -58,7 +58,7 @@
+ 	if (ambiguous)
+ 		result["note"] = "Multiple hosts detected. Select a single running instance with --cubase 15 or --cubase 16.";
+ 	else if (!selected)
+-		result["note"] = "Start Cubase and activate Cubase MCP under Project Plug-ins in the right zone.";
++		result["note"] = "Start Cubase and activate Nuendo MCP Reader under Project Plug-ins in the right zone.";
+ 	else if (!best)
+ 		result["note"] = "Cubase did not answer the status request. Retry when its UI is responsive.";
+ 	else
 diff -ruN a/tests/abi_test.cpp b/tests/abi_test.cpp
 --- a/tests/abi_test.cpp	2026-12-22 22:01:22
 +++ b/tests/abi_test.cpp	2026-12-26 14:31:23
@@ -16389,3 +16845,388 @@ diff -ruN a/tests/abi_test.cpp b/tests/abi_test.cpp
  	}
  	{
  		FakeCode code;
+diff -ruN a/.agents/skills/cubase-adapt-reference/SKILL.md b/.agents/skills/cubase-adapt-reference/SKILL.md
+--- a/.agents/skills/cubase-adapt-reference/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-adapt-reference/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-adapt-reference
+ description: Find the production decision that makes a reference section work (a delayed bass entry, a subdivision change, an added octave, a pre-chorus gap, a widening return) and realize it with the target song's own material. Use when the musician wants their song to do what a reference does. Not for copying a reference's parts (use cubase-rebuild-reference) or matching its loudness and tonal balance (compare_reference, see cubase-tool-guide).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills (its scripts/listen.py needs Python 3).
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills (its scripts/listen.py needs Python 3).
+ ---
+ 
+ # Adapt a technique from a reference
+diff -ruN a/.agents/skills/cubase-arrange-by-ear/SKILL.md b/.agents/skills/cubase-arrange-by-ear/SKILL.md
+--- a/.agents/skills/cubase-arrange-by-ear/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-arrange-by-ear/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-arrange-by-ear
+ description: Make a section entrance (usually a chorus) land harder by changing the arrangement, not the level. Use when the musician says a chorus, drop or entrance does not stand out although it is loud enough, and wants arrangement ideas or edits checked by ear in Cubase. Not for a part that is masked or too quiet (use cubase-mix-by-ear), the fill or break leading in (use cubase-transitions) or a whole form from a loop (use cubase-loop-to-song).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Arrange by ear
+diff -ruN a/.agents/skills/cubase-counterline/SKILL.md b/.agents/skills/cubase-counterline/SKILL.md
+--- a/.agents/skills/cubase-counterline/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-counterline/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-counterline
+ description: Write an instrumental countermelody, answer phrase or obbligato line around an existing lead in Cubase, so that it moves when the lead holds or rests and never competes with it, and check that by ear. Use when the musician wants a second line, call-and-response or fills for an instrument. Not for vocal backing parts (use cubase-vocal-arrangement) or the main melody itself (use cubase-topline).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # A line that answers the lead
+diff -ruN a/.agents/skills/cubase-delivery/SKILL.md b/.agents/skills/cubase-delivery/SKILL.md
+--- a/.agents/skills/cubase-delivery/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-delivery/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-delivery
+ description: Get a finished mix out of Cubase as release files - check it before export (clipping, true peak, loudness, silence at the ends, phase, balance against a reference), export the versions that are asked for (full mix, instrumental, a cappella, stems) with the same range and tail, check every written file and its AAC, MP3 or Opus preview, and hand over a delivery sheet. Use when the musician wants to export, deliver, release or send a song, wants a release check, or asks whether a mix is loud enough or safe for streaming. Not for a mix problem heard in one passage (use cubase-mix-by-ear) or choosing between versions of the song (use cubase-song-audition).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills. Codec previews need an encoder on the machine; one that is missing is reported.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills. Codec previews need an encoder on the machine; one that is missing is reported.
+ ---
+ 
+ # Delivery and release check
+@@ -15,7 +15,7 @@
+ ## What this skill can and cannot change
+ 
+ - It renders, measures, listens, writes files and checks them. It never saves the project on its own.
+-- cubase-mcp cannot reach the **output bus** (Stereo Out): no plug-in, limiter or level there. Say so plainly. If the
++- Nuendo MCP Reader cannot reach the **output bus** (Stereo Out): no plug-in, limiter or level there. Say so plainly. If the
+   project already sends every channel to one group track (a mix bus), that group's inserts and strip can be used,
+   with the musician's agreement. Do not reroute the project into a new group without asking: it changes every
+   channel's output.
+diff -ruN a/.agents/skills/cubase-hook-clarity/SKILL.md b/.agents/skills/cubase-hook-clarity/SKILL.md
+--- a/.agents/skills/cubase-hook-clarity/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-hook-clarity/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-hook-clarity
+ description: Find out whether a weak hook is caused by the tune or by the accompaniment, by comparing its repetitions and auditioning tightly scoped variations. Use when a hook gets lost somewhere in the song, or the musician asks whether the melody or the backing is to blame. Not for writing a new hook (use cubase-topline), a hook that should evolve through the song (use cubase-motif-development) or a mix problem already located (use cubase-mix-by-ear).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Is it the tune or the accompaniment?
+diff -ruN a/.agents/skills/cubase-listening/SKILL.md b/.agents/skills/cubase-listening/SKILL.md
+--- a/.agents/skills/cubase-listening/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-listening/SKILL.md	2026-12-26 22:10:25
+@@ -1,10 +1,10 @@
+ ---
+ name: cubase-listening
+-description: Listen to a Cubase passage or an approved reference through Cubase MCP and say what is heard with evidence. Use when a task needs the audio itself (a render, an audition take, a reference excerpt), not just numbers, or before any other Cubase skill that judges sound. Not for choosing between versions of a song (use cubase-song-audition) or fixing a mix problem (use cubase-mix-by-ear); those skills follow this one.
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide skill. scripts/listen.py needs Python 3 (standard library only).
++description: Listen to a Cubase passage or an approved reference through Nuendo MCP Reader and say what is heard with evidence. Use when a task needs the audio itself (a render, an audition take, a reference excerpt), not just numbers, or before any other Cubase skill that judges sound. Not for choosing between versions of a song (use cubase-song-audition) or fixing a mix problem (use cubase-mix-by-ear); those skills follow this one.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide skill. scripts/listen.py needs Python 3 (standard library only).
+ ---
+ 
+-# Listening through Cubase MCP
++# Listening through Nuendo MCP Reader
+ 
+ This is the shared workflow for skills that judge sound in a Cubase project, for example a mix problem, a take or a
+ preset. Other Cubase skills follow it before they decide anything by ear.
+@@ -26,7 +26,7 @@
+ 
+ ## Setup
+ 
+-1. Check that the Cubase MCP tools are there: call `cubase_status`. Without them, Cubase is not running, the
++1. Check that the Nuendo MCP Reader tools are there: call `cubase_status`. Without them, Cubase is not running, the
+    extension is off, or the client is not connected to `http://127.0.0.1:7720/mcp`. Say which, and stop.
+ 2. A tool or argument that a Cubase skill names is missing: the skills and the extension are of different versions.
+    Tell the musician to update both, and do not work around it. The helper `scripts/listen.py` needs only Python 3
+diff -ruN a/.agents/skills/cubase-listening/scripts/listen.py b/.agents/skills/cubase-listening/scripts/listen.py
+--- a/.agents/skills/cubase-listening/scripts/listen.py	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-listening/scripts/listen.py	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ # SPDX-License-Identifier: Apache-2.0
+ # Copyright 2026 Johann-Peter Hartmann
+-"""Local listening helpers for Cubase MCP skills (issue #79). Python standard library only: no models, no downloads,
++"""Local listening helpers for Nuendo MCP Reader skills (issue #79). Python standard library only: no models, no downloads,
+ nothing leaves this machine. They give candidates to check by ear, never the answer.
+ 
+   listen.py notes FILE.wav [--from S] [--to S]     onsets, releases and MIDI pitch candidates of isolated notes
+diff -ruN a/.agents/skills/cubase-loop-to-song/SKILL.md b/.agents/skills/cubase-loop-to-song/SKILL.md
+--- a/.agents/skills/cubase-loop-to-song/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-loop-to-song/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-loop-to-song
+ description: Grow a looping 4- or 8-bar idea into a song form (intro, verse, pre-chorus, chorus, bridge, outro) with contrast and an energy curve, laid out on Cubase's arranger track and checked by ear at every section change. Use when the musician is stuck on a loop and wants it turned into a full arrangement or a form to try. Not for one entrance that should land harder (use cubase-arrange-by-ear), the transitions alone (use cubase-transitions) or a song from a brief (use cubase-song-session).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # From a loop to a song
+diff -ruN a/.agents/skills/cubase-lyrics-to-melody/SKILL.md b/.agents/skills/cubase-lyrics-to-melody/SKILL.md
+--- a/.agents/skills/cubase-lyrics-to-melody/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-lyrics-to-melody/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-lyrics-to-melody
+ description: Write or revise song lyrics in a character's voice and fit them to a melody that exists in Cubase, syllable by syllable, with stresses, vowels, breaths and phrase rhymes checked against the notes. Use when the musician has a vocal melody (MIDI or a guide part) and wants words for it, wants a hook line or a verse rewritten, or wants to know why a line sings badly. Not for writing the melody (use cubase-topline) or hearing the words sung (use cubase-vocal-direction).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Lyrics on a melody
+diff -ruN a/.agents/skills/cubase-mix-by-ear/SKILL.md b/.agents/skills/cubase-mix-by-ear/SKILL.md
+--- a/.agents/skills/cubase-mix-by-ear/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-mix-by-ear/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-mix-by-ear
+ description: Diagnose a mix problem (a masked word, a lost entrance, a muddy passage) by listening to controlled alternatives in Cubase, then try the smallest useful change. Use when the musician describes something they hear in the mix and wants the cause found and a fix auditioned. Not for an entrance that needs a change of arrangement rather than level (use cubase-arrange-by-ear), the character of one sound (use cubase-synth-match) or loudness and delivery files (use cubase-delivery).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Mix problems by ear
+diff -ruN a/.agents/skills/cubase-motif-development/SKILL.md b/.agents/skills/cubase-motif-development/SKILL.md
+--- a/.agents/skills/cubase-motif-development/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-motif-development/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-motif-development
+ description: Develop a short motif through a song in Cubase (sequence, inversion, rhythmic displacement, augmentation, fragmentation, register and harmony changes) so each section varies it instead of repeating it, and hear the variants in place. Use when a hook or riff repeats unchanged and the musician wants it to evolve, or wants material for a new section built from an existing idea. Not for writing a first hook (use cubase-topline) or finding out why a hook gets lost (use cubase-hook-clarity).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Develop a motif
+diff -ruN a/.agents/skills/cubase-orchestrate/SKILL.md b/.agents/skills/cubase-orchestrate/SKILL.md
+--- a/.agents/skills/cubase-orchestrate/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-orchestrate/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-orchestrate
+ description: Turn a piano or keyboard sketch into idiomatic, playable parts for strings, woodwinds and brass in Cubase, keeping protected melody and bass. Use when the musician wants a sketch orchestrated or arranged for an ensemble. Not for programmed parts that sound stiff (use cubase-performance-realism) or new harmony under the sketch (use cubase-reharmonize).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Orchestrate a sketch
+diff -ruN a/.agents/skills/cubase-performance-realism/SKILL.md b/.agents/skills/cubase-performance-realism/SKILL.md
+--- a/.agents/skills/cubase-performance-realism/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-performance-realism/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-performance-realism
+ description: Make programmed MIDI parts in Cubase sound played (velocity shapes, timing feel, note lengths, CC 1 and CC 11 dynamics, articulations) by first finding what sounds mechanical, then trying the smallest changes and hearing them against the original. Use when the musician says a part sounds stiff, robotic, quantized or "MIDI", or before bouncing an orchestral or band mock-up. Not for writing new parts (use cubase-orchestrate or cubase-rhythm-section) or tightening recorded audio (use cubase-tool-guide).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Make a part sound played
+diff -ruN a/.agents/skills/cubase-phrase-to-part/SKILL.md b/.agents/skills/cubase-phrase-to-part/SKILL.md
+--- a/.agents/skills/cubase-phrase-to-part/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-phrase-to-part/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-phrase-to-part
+ description: Turn a hummed, sung, played or beatboxed phrase into an editable MIDI part in Cubase (melody or drums), keeping the intended phrasing. Use when the musician gives a recorded idea and wants it as notes for an instrument. Not for a melody written over chords (use cubase-topline) or the parts of a finished recording (use cubase-rebuild-reference).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # A phrase into an editable part
+diff -ruN a/.agents/skills/cubase-preset-by-role/SKILL.md b/.agents/skills/cubase-preset-by-role/SKILL.md
+--- a/.agents/skills/cubase-preset-by-role/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-preset-by-role/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-preset-by-role
+ description: Choose an instrument preset by how it plays in the song (attack, decay, register, room for the vocal), auditioned in Cubase. Use when the musician wants a sound that does a job in the arrangement, optionally like a reference sound. Not for fine-tuning one synth's parameters toward a sound (use cubase-synth-match).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # A preset by its role
+diff -ruN a/.agents/skills/cubase-rebuild-reference/SKILL.md b/.agents/skills/cubase-rebuild-reference/SKILL.md
+--- a/.agents/skills/cubase-rebuild-reference/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-rebuild-reference/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-rebuild-reference
+ description: Rebuild a passage of a stereo recording or stems as separate, editable Cubase tracks (drums, bass, chords, lead, answers). Use when the musician wants the actual parts of a recording reconstructed. Not for borrowing a reference's production idea (use cubase-adapt-reference) or turning a hummed idea into notes (use cubase-phrase-to-part).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Rebuild a reference as editable parts
+diff -ruN a/.agents/skills/cubase-reharmonize/SKILL.md b/.agents/skills/cubase-reharmonize/SKILL.md
+--- a/.agents/skills/cubase-reharmonize/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-reharmonize/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-reharmonize
+ description: Offer two or three alternative chord paths for a section (substitutions, a new bass line under the same tune, a key change into a section), write them on Cubase's chord track and compare them by ear against the original while the melody stays fixed. Use when the musician wants fresher, darker or more lifting harmony, or asks for a modulation. Not for a new melody over the chords (use cubase-topline) or a new bass line and drums (use cubase-rhythm-section).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Reharmonize a section
+diff -ruN a/.agents/skills/cubase-rhythm-section/SKILL.md b/.agents/skills/cubase-rhythm-section/SKILL.md
+--- a/.agents/skills/cubase-rhythm-section/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-rhythm-section/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-rhythm-section
+ description: Write a bass line and a drum part that fit an existing chord progression and groove in Cubase, lock the bass to the kick, and check the pocket by ear. Use when the musician has chords or a sketch and wants a rhythm section, or a bass line under existing drums, or drums under an existing bass. Not for making existing parts sound played (use cubase-performance-realism) or other chords (use cubase-reharmonize).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Bass and drums for a progression
+diff -ruN a/.agents/skills/cubase-score-to-picture/SKILL.md b/.agents/skills/cubase-score-to-picture/SKILL.md
+--- a/.agents/skills/cubase-score-to-picture/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-score-to-picture/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-score-to-picture
+ description: Fit music to picture cues in Cubase. Turn the musician's hit points (timecode or seconds) into markers, choose a tempo map so the important hits land on strong beats, and check that the music's events happen at the cue times. Use when the musician scores a film, game trailer or ad and gives the times where something must happen. Not for a song's own transitions without picture (use cubase-transitions).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills. The agent does not watch the video; it works from the cue times the musician gives.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills. The agent does not watch the video; it works from the cue times the musician gives.
+ ---
+ 
+ # Score to picture
+diff -ruN a/.agents/skills/cubase-song-audition/SKILL.md b/.agents/skills/cubase-song-audition/SKILL.md
+--- a/.agents/skills/cubase-song-audition/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-song-audition/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-song-audition
+ description: Compare versions of the same song moment (choruses, hooks, verses, endings) in Cubase blind and level-matched, in separate passes - first the audio alone, then against the brief, then in another order with an unchanged control - place every weakness at a time in the clip, narrow its cause with one counter-test, and return keep, change, equal or undecidable with one concrete revision to try. Use when several song versions or ideas must be chosen between, when a session asks which chorus works, or before keeping a change to a song. Not for choosing an instrument sound (use cubase-preset-by-role) or a mix change on one passage (use cubase-mix-by-ear).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills. Works with the song folder of cubase-song-session.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills. Works with the song folder of cubase-song-session.
+ ---
+ 
+ # Audition song versions
+diff -ruN a/.agents/skills/cubase-song-session/SKILL.md b/.agents/skills/cubase-song-session/SKILL.md
+--- a/.agents/skills/cubase-song-session/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-song-session/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-song-session
+ description: Run a songwriting session in Cubase from a brief to chosen, comparable versions of a song's key moment and onward to a full form, the way a writing camp works - several short attempts, a separate blind listening session, then focused work by the right skill on what holds the best draft back. Keeps a song folder (brief, candidates with locks, reviews) checked by a script. Use when the musician wants a song written or finished rather than one part, starts from a title, a hummed idea, a beat or a half-finished song, or asks for several hook or chorus options to choose from. Not for one part of a song (use the skill for that part, such as cubase-topline, cubase-lyrics-to-melody or cubase-rhythm-section).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, Python 3 for scripts/song.py, and the cubase-tool-guide, cubase-listening and cubase-song-audition skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, Python 3 for scripts/song.py, and the cubase-tool-guide, cubase-listening and cubase-song-audition skills.
+ ---
+ 
+ # Run a songwriting session
+diff -ruN a/.agents/skills/cubase-synth-match/SKILL.md b/.agents/skills/cubase-synth-match/SKILL.md
+--- a/.agents/skills/cubase-synth-match/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-synth-match/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-synth-match
+ description: Move a synth sound toward a reference (attack, filter, decay, space) through short, reversible, level-matched listening trials on the plug-in's real parameters. Use when the musician wants a sound tweaked to match or to change a quality. Not for choosing among presets (use cubase-preset-by-role) or a problem between tracks in the mix (use cubase-mix-by-ear).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Match a synth timbre by trial
+diff -ruN a/.agents/skills/cubase-take-coach/SKILL.md b/.agents/skills/cubase-take-coach/SKILL.md
+--- a/.agents/skills/cubase-take-coach/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-take-coach/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-take-coach
+ description: After a recorded take, listen to the confirmed passage in context and give one concrete performance note (or none for a clean take). Use when the musician records and wants feedback per take. Observational only. Not for preparing the recording or editing the take (use cubase-tool-guide).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # One note per take
+@@ -28,7 +28,7 @@
+ - A `check` whose `wait_s` runs out returns `idle`. The watch stays armed: check again, or ask if the musician is
+   done.
+ - The watch ends (`state: "stopped"`, with `why`) when another project opens, the track is deleted or the musician
+-  pauses Cubase MCP. Say so and do not re-arm on your own. When the musician says stop, call `action: "disarm"`.
++  pauses Nuendo MCP Reader. Say so and do not re-arm on your own. When the musician says stop, call `action: "disarm"`.
+ - Edits by any MCP client, yours included, and your renders are not takes: the review takes them as the new
+   starting state. You cannot make a take yourself.
+ - Look at `provenance`. Coach a `recording`. For an `edit` or `uncertain` one, ask whether it is a take first.
+diff -ruN a/.agents/skills/cubase-tool-guide/SKILL.md b/.agents/skills/cubase-tool-guide/SKILL.md
+--- a/.agents/skills/cubase-tool-guide/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-tool-guide/SKILL.md	2026-12-26 22:10:25
+@@ -1,12 +1,12 @@
+ ---
+ name: cubase-tool-guide
+-description: Start here for any work in Cubase through cubase-mcp. Says which of its tools fits a task (read, write notes, arrange, sounds, mix, automation, recording, listening, comparing, delivery), how changes are grouped, checked and taken back, what to do when a call fails, and which Cubase skill takes over. Use before the first cubase-mcp call of a task and whenever it is unclear which tool to use. Not a workflow of its own; it hands over to the other cubase-* skills.
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server. Judging sound follows the cubase-listening skill.
++description: Start here for any work in Cubase through Nuendo MCP Reader. Says which of its tools fits a task (read, write notes, arrange, sounds, mix, automation, recording, listening, comparing, delivery), how changes are grouped, checked and taken back, what to do when a call fails, and which Cubase skill takes over. Use before the first Nuendo MCP Reader call of a task and whenever it is unclear which tool to use. Not a workflow of its own; it hands over to the other cubase-* skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server. Judging sound follows the cubase-listening skill.
+ ---
+ 
+-# Working in Cubase through cubase-mcp
++# Working in Cubase through Nuendo MCP Reader
+ 
+-cubase-mcp edits the project that is open in Cubase, live, while the musician works in it too. This skill is the map:
++Nuendo MCP Reader edits the project that is open in Cubase, live, while the musician works in it too. This skill is the map:
+ the first calls, the rules every change follows, the tool for each kind of task, and the skill to hand over to.
+ The tool descriptions have the parameters; read the one you call.
+ 
+@@ -175,7 +175,7 @@
+ | A Cubase function no tool covers | `list_commands`, then `run_command` (last resort: acts on the focused window and selection, recovery unknown) |
+ | Connection and problems | `cubase_status`, `diagnostics` |
+ 
+-The `debug_*` tools and `raw_request` are for developing cubase-mcp, not for musical work.
++The `debug_*` tools and `raw_request` are for developing Nuendo MCP Reader, not for musical work.
+ 
+ ## 4. Tools that are easy to mix up
+ 
+diff -ruN a/.agents/skills/cubase-topline/SKILL.md b/.agents/skills/cubase-topline/SKILL.md
+--- a/.agents/skills/cubase-topline/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-topline/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-topline
+ description: Write melody candidates (a vocal topline or an instrumental lead) over an existing chord progression in Cubase, shaped by contour, range and phrase, optionally set to given lyrics with their stresses, and compare them by ear. Use when the musician has chords or a backing and wants a melody, or wants a lyric set to music. Not for words on an existing melody (use cubase-lyrics-to-melody), a second line around a lead (use cubase-counterline) or a whole song (use cubase-song-session).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Write a topline
+diff -ruN a/.agents/skills/cubase-transitions/SKILL.md b/.agents/skills/cubase-transitions/SKILL.md
+--- a/.agents/skills/cubase-transitions/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-transitions/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-transitions
+ description: Design and audition ways into a section (drum fills, breaks, rests, delay or reverb throws) and check the landing by ear in Cubase. Use when the musician wants alternative transitions into a chorus, drop or ending. Not for making the section itself land harder (use cubase-arrange-by-ear) or hits at picture cue times (use cubase-score-to-picture).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Fills, breaks and throws across a boundary
+diff -ruN a/.agents/skills/cubase-vocal-arrangement/SKILL.md b/.agents/skills/cubase-vocal-arrangement/SKILL.md
+--- a/.agents/skills/cubase-vocal-arrangement/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-vocal-arrangement/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-vocal-arrangement
+ description: Plan doubles, backing harmonies and vocal answers around an existing lead, with recording cues and editable guide MIDI. Use when the musician wants backing vocal parts arranged; sung audio still needs a real recording. Not for a sung demo with a synthetic voice (use cubase-vocal-direction) or an instrumental countermelody (use cubase-counterline).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, and the cubase-tool-guide and cubase-listening skills.
+ ---
+ 
+ # Backing vocals around a lead
+diff -ruN a/.agents/skills/cubase-vocal-direction/SKILL.md b/.agents/skills/cubase-vocal-direction/SKILL.md
+--- a/.agents/skills/cubase-vocal-direction/SKILL.md	2026-12-22 22:01:22
++++ b/.agents/skills/cubase-vocal-direction/SKILL.md	2026-12-26 22:10:25
+@@ -1,7 +1,7 @@
+ ---
+ name: cubase-vocal-direction
+ description: Turn a melody and its lyrics in Cubase into a sung demo with a synthetic voice (Synthesizer V Studio through sing_melody), check that every syllable sits on its note, listen for words, stress, breath and range, and direct the performance section by section (tension, breathiness, loudness, vibrato), comparing versions blind. Use when the musician wants to hear a topline sung before anyone records it, wants a vocal demo for a song draft, or asks why a line does not sing well. Not for writing the melody or the words (use cubase-topline or cubase-lyrics-to-melody) or backing vocals (use cubase-vocal-arrangement).
+-compatibility: Needs a running Cubase with the cubase-mcp server connected to the agent as an MCP server, Synthesizer V Studio (Dreamtonics) with at least one voice installed, and the cubase-tool-guide and cubase-listening skills. Works with cubase-topline, cubase-lyrics-to-melody and cubase-song-audition.
++compatibility: Needs a running Cubase with the Nuendo MCP Reader server connected to the agent as an MCP server, Synthesizer V Studio (Dreamtonics) with at least one voice installed, and the cubase-tool-guide and cubase-listening skills. Works with cubase-topline, cubase-lyrics-to-melody and cubase-song-audition.
+ ---
+ 
+ # Direct a sung demo

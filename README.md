@@ -165,7 +165,7 @@ This project would not exist without two open-source projects, both of which des
 
 - **[cubase-mcp](https://github.com/johannhartmann/cubase-mcp)** by
   [@johannhartmann](https://github.com/johannhartmann) — Apache License 2.0. The Reader plug-in is a modified
-  build of his VST3 extension; the 15 modified files and their purpose are listed in
+  build of his VST3 extension; the 52 modified files and their purpose are listed in
   [UPSTREAM.md](UPSTREAM.md), and the complete diff is in
   [patches/nuendo13-reader.patch](patches).
 - **[NeoCP](https://github.com/neox69/NeoCP)** by [@neox69](https://github.com/neox69) — MIT License. Used as an
