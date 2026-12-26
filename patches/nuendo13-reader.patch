@@ -15965,7 +15965,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/plugin.cpp b/source/plugin.cpp
 -	DEF_CLASS2 (INLINE_UID (0x48B8B8A0, 0x7FBF43C3, 0xAD197924, 0x61C40C5D),
 -	            PClassInfo::kManyInstances, kVstAudioEffectClass, "Cubase MCP Insert", 0, "Fx|Tools",
 +	DEF_CLASS2 (INLINE_UID (0x48B8B8A0, 0x7FBF43C3, 0xAD197924, 0x13ABC909),
-+	            PClassInfo::kManyInstances, kVstAudioEffectClass, "Nuendo MCP Reader 9", 0, "Fx|Tools",
++	            PClassInfo::kManyInstances, kVstAudioEffectClass, "Nuendo MCP Reader", 0, "Fx|Tools",
  	            CUBASE_MCP_VERSION_STR, kVstVersionString, CubaseMcp::CubaseMcpPlugin::createInsert)
  
  END_FACTORY
@@ -16260,7 +16260,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/tools.cpp b/source/tools.cpp
  		              json r = {{"version", CUBASE_MCP_VERSION_STR}, {"connected", bridge.connected ()}, {"debug_tools", debugEnabled ()}, {"main_thread", main}};
  		              r["host_interfaces"] = {{"IHostClasses", bridge.hasHostClasses ()}, {"IProjectPluginHost", bridge.hasHost ()}};
 -		              r.update (Compat::report ());
-+		              r["probe"] = "Nuendo 13 Reader 16";
++		              r["probe"] = "Nuendo MCP Reader";
 +                      Steinberg::CubaseHost::ProjectStatus status;
 +                      if (MacUI::runOnMainAnyMode ([&] {
 +                          status = Steinberg::CubaseHost::readProject (Introspect::lookup ("context"), [] (auto, auto) {});
@@ -16270,7 +16270,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/tools.cpp b/source/tools.cpp
 +                          r["project_count"] = status.count;
 +                          r["active_project"] = status.active;
 +                      }
-+                      // Reader 9: the full report (upstream path). The earlier short return hid features/diagnostics.
++                      // Nuendo MCP Reader: the full report (upstream path). The earlier short return hid features/diagnostics.
 +                      r.update (Compat::report ());
  #ifdef _WIN32
  		              r["cubase"].update (json {{"major", 16}, {"pid", GetCurrentProcessId ()}, {"entry", "project"}});
@@ -16282,7 +16282,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/tools.cpp b/source/tools.cpp
 -	return t;
 +	t.push_back ({"nuendo_project", "Nuendo project", "Read active project identity and optional track names", obj ({{"tracks", {{"type","boolean"}}}}), {true,false,true},
 +        [] (const json& args) { return P::nuendoReader (args.value ("tracks", false)); }});
-+    // Reader 9: all tools exposed; unverified internals are refused at call time by the resolver.
++    // Nuendo MCP Reader: all tools exposed; unverified internals are refused at call time by the resolver.
 +    return t;
  }
  
@@ -16303,7 +16303,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/tools.cpp b/source/tools.cpp
  				missing.push_back (id);
  		std::string probeError;
 -		if (f.probe)
-+		// Nuendo 13 build (Reader 9): never run a feature's live probe. A probe calls into internals that may
++		// Nuendo 13 build (Nuendo MCP Reader): never run a feature's live probe. A probe calls into internals that may
 +		// only be partially confirmed on this build; the report says what was found and what is missing, the
 +		// tools themselves are tested one by one under the read-only access mode.
 +		if (f.probe && !b.nuendo)

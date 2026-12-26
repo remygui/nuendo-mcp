@@ -23,7 +23,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 9 track command ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 9 track command ABI fingerprints missing"
     },
     "analyze_audio": {
       "backend": "reader",
@@ -55,7 +55,7 @@
       "reason": "Reader-only",
       "aliases": {},
       "read_only": true,
-      "note": "Requires IProjectPluginHost (project plugin); Reader 16 runs insert-only in Nuendo 13, so this tool returns an error.",
+      "note": "Requires IProjectPluginHost (project plugin); Nuendo MCP Reader runs insert-only in Nuendo 13, so this tool returns an error.",
       "reader_available": false,
       "unavailable_reason": "Nuendo 13 has no ProjectPluginHost / IProjectPluginHost architecture (verified absent from Nuendo 13 binary)"
     },
@@ -71,7 +71,7 @@
       "aliases": {},
       "read_only": true,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 11 MediaBay preset ABI fingerprints missing"
     },
     "audition_takes": {
       "backend": "reader",
@@ -91,7 +91,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "bank": {
       "backend": "neocp",
@@ -161,7 +161,7 @@
       "reason": "Reader-only",
       "aliases": {},
       "read_only": true,
-      "note": "Requires IProjectPluginHost (project plugin); Reader 16 runs insert-only in Nuendo 13, so this tool returns an error.",
+      "note": "Requires IProjectPluginHost (project plugin); Nuendo MCP Reader runs insert-only in Nuendo 13, so this tool returns an error.",
       "reader_available": false,
       "unavailable_reason": "Nuendo 13 has no ProjectPluginHost / IProjectPluginHost architecture (verified absent from Nuendo 13 binary)"
     },
@@ -238,7 +238,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 25 articulation/expression-map ABI fingerprints missing"
     },
     "diagnostics": {
       "backend": "reader",
@@ -252,7 +252,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 9 track command ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 9 track command ABI fingerprints missing"
     },
     "edit_arrangement": {
       "backend": "reader",
@@ -260,7 +260,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "edit_notes": {
       "backend": "reader",
@@ -274,7 +274,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "end_changes": {
       "backend": "reader",
@@ -334,7 +334,7 @@
       "aliases": {},
       "read_only": true,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 11 MediaBay preset ABI fingerprints missing"
     },
     "fix_resonances": {
       "backend": "neocp",
@@ -348,7 +348,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "gain_stage_tracks": {
       "backend": "neocp",
@@ -398,7 +398,7 @@
       "aliases": {},
       "read_only": true,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 25 articulation/expression-map ABI fingerprints missing"
     },
     "get_automation": {
       "backend": "reader",
@@ -436,7 +436,7 @@
       "aliases": {},
       "read_only": true,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 25 articulation/expression-map ABI fingerprints missing"
     },
     "get_inserts": {
       "backend": "reader",
@@ -534,7 +534,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "import_midi": {
       "backend": "reader",
@@ -614,7 +614,7 @@
       "aliases": {},
       "read_only": true,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 11 MediaBay preset ABI fingerprints missing"
     },
     "list_tracks": {
       "backend": "neocp",
@@ -664,7 +664,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 11 MediaBay preset ABI fingerprints missing"
     },
     "locators": {
       "backend": "reader",
@@ -680,7 +680,7 @@
       "aliases": {},
       "read_only": true,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "match_loudness": {
       "backend": "neocp",
@@ -757,7 +757,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "quantize_notes": {
       "backend": "reader",
@@ -810,7 +810,7 @@
       "reason": "Reader-only",
       "aliases": {},
       "read_only": true,
-      "note": "Requires IProjectPluginHost (project plugin); Reader 16 runs insert-only in Nuendo 13, so this tool returns an error.",
+      "note": "Requires IProjectPluginHost (project plugin); Nuendo MCP Reader runs insert-only in Nuendo 13, so this tool returns an error.",
       "reader_available": false,
       "unavailable_reason": "Nuendo 13 has no ProjectPluginHost / IProjectPluginHost architecture (verified absent from Nuendo 13 binary)"
     },
@@ -870,7 +870,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 25 articulation/expression-map ABI fingerprints missing"
     },
     "set_automation_mode": {
       "backend": "neocp",
@@ -915,7 +915,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 25 articulation/expression-map ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 25 articulation/expression-map ABI fingerprints missing"
     },
     "set_insert": {
       "backend": "reader",
@@ -1047,7 +1047,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "set_track_pan": {
       "backend": "neocp",
@@ -1079,7 +1079,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 11 MediaBay preset ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 11 MediaBay preset ABI fingerprints missing"
     },
     "stop_notes": {
       "backend": "neocp",
@@ -1157,7 +1157,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "update_track": {
       "backend": "reader",
@@ -1165,7 +1165,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 9 track command ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 9 track command ABI fingerprints missing"
     },
     "wait_for_event": {
       "backend": "reader",
@@ -1186,7 +1186,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "write_arranger_chain": {
       "backend": "reader",
@@ -1194,7 +1194,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "write_automation": {
       "backend": "neocp",
@@ -1211,7 +1211,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "write_controllers": {
       "backend": "reader",
@@ -1225,7 +1225,7 @@
       "aliases": {},
       "read_only": false,
       "reader_available": false,
-      "unavailable_reason": "Nuendo 13 Reader 16: 21 arrangement ABI fingerprints missing"
+      "unavailable_reason": "Nuendo MCP Reader: 21 arrangement ABI fingerprints missing"
     },
     "write_notes": {
       "backend": "reader",
@@ -1235,19 +1235,19 @@
     },
     "create_variations": {
       "backend": "reader",
-      "reason": "Reader-only (Reader 16)",
+      "reason": "Reader-only (Nuendo MCP Reader)",
       "aliases": {},
       "read_only": false,
       "partial_note": "纯提案模式（不传 apply 也不传 preview）不依赖渲染；preview 预览模式涉及 renderMix 渲染，在 N13 无 HostBridge 时不可用。"
     },
     "tune_to_target": {
       "backend": "reader",
-      "reason": "Reader-only (Reader 16)",
+      "reason": "Reader-only (Nuendo MCP Reader)",
       "aliases": {},
       "read_only": false,
       "reader_available": false,
       "unavailable_reason": "内部 tuneToTarget 无条件通过 HostBridge 读取 Locators 并多轮 renderMix 渲染；Nuendo 13 无 IProjectPluginHost，必然失败。请用 NeoCP 参数写入配合外部测量替代。"
     }
   },
-  "reader_probe": "Nuendo 13 Reader 16"
+  "reader_probe": "Nuendo MCP Reader"
 }

@@ -21,7 +21,7 @@ Cubase update.
 nuendo-mcp (this repository)
 
 This is a derivative work of cubase-mcp 1.0.2 by Johann-Peter Hartmann. The plug-in reader source
-carried in patches/nuendo13-reader16.patch is a modified build of that project, retargeted to
+carried in patches/nuendo13-reader.patch is a modified build of that project, retargeted to
 Nuendo 13. The list of modified files is in UPSTREAM.md.
 
 NeoCP (https://github.com/neox69/NeoCP) is used as an unmodified runtime dependency.

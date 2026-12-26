@@ -2,7 +2,7 @@
 
 Backend A (neocp): imported IN-PROCESS from the installed neocp 1.3.4 package, so the
     single-process CoreMIDI port invariant holds. Official MIDI Remote API v1: stable writes.
-Backend B (reader): our Nuendo 13 Reader 16 VST3 plugin over streamable HTTP on 127.0.0.1:7728.
+Backend B (reader): our Nuendo MCP Reader VST3 plugin over streamable HTTP on 127.0.0.1:7728.
     Direct ABI access: deep reads, plugin catalogue, audio analysis and delivery tools.
 
 Access gate: NUENDO_UNIFIED_ACCESS=observe (default) blocks every tool not marked read_only
@@ -42,7 +42,7 @@ mcp = MCPServer("Nuendo Unified MCP", instructions=(
     "Unified control surface for Nuendo 13. Two backends are routed automatically by capability:\n"
     "* NeoCP (official MIDI Remote API, in-process): stable writes — mixer faders, pan, mute/solo, "
     "sends, EQ, strip modules, plug-in parameters, transport, tempo, commands, automation writes.\n"
-    "* Reader 16 (VST3 ABI, HTTP 7728): deep reads and analysis — project overview, notes, "
+    "* Nuendo MCP Reader (VST3 ABI, HTTP 7728): deep reads and analysis — project overview, notes, "
     "markers, chords, automation reads, 995-effect plug-in catalogue, channel strip, audio analysis.\n"
     "Four colliding names default to NeoCP; explicit aliases nc_<name> and abi_<name> select a backend.\n"
     "Call unified_status first to see backend health and the current access gate."
@@ -167,10 +167,10 @@ def _gate(name: str, route: dict, backend: Optional[str] = None, args: Optional[
         raise PermissionError("N13 bank navigation quarantined; use Reader get_mixer")
     unavail_aliases = route.get("unavailable_aliases") or {}
     if name in unavail_aliases:
-        raise PermissionError(f"'{name}' is unavailable on Nuendo 13 Reader 16: {unavail_aliases[name]}")
+        raise PermissionError(f"'{name}' is unavailable on Nuendo MCP Reader: {unavail_aliases[name]}")
     if route.get("reader_available") is False and eff_backend == "reader":
         reason = route.get("unavailable_reason", "unsupported in this Nuendo 13 build")
-        raise PermissionError(f"'{name}' is unavailable on Nuendo 13 Reader 16: {reason}")
+        raise PermissionError(f"'{name}' is unavailable on Nuendo MCP Reader: {reason}")
     if name == "save_project" and (args or {}).get("copy") is not True:
         raise PermissionError(
             "save_project 原位保存（copy 非 true）已在 Nuendo 13 统一层拦截：Reader 实测不会覆盖目标 .npr，"

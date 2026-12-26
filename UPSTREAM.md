@@ -12,7 +12,7 @@ to Steinberg Nuendo 13.
 
 The VST3 plug-in ("Reader") that provides project access is a modified build of this project. The
 complete diff against upstream 1.0.2 is
-[`patches/nuendo13-reader16.patch`](patches/nuendo13-reader16.patch). Apply it inside an unpacked
+[`patches/nuendo13-reader.patch`](patches/nuendo13-reader.patch). Apply it inside an unpacked
 upstream 1.0.2 source tree with `patch -p1`.
 
 ### Modified files
@@ -39,6 +39,15 @@ header or at the changed site.
 
 The plug-in binary is **not** distributed in this repository. Build it from upstream 1.0.2 plus the
 patch above.
+
+### Canonical Reader identity
+
+Use the same product name in the VST3 factory display string and the Reader status `probe` value:
+**`Nuendo MCP Reader`**. For generated bundle metadata, use `NuendoMCPReader.vst3` as the bundle
+directory, `NuendoMCPReader` as the executable and `local.mixformgod.NuendoMCPReader` as the bundle
+identifier. Keep the VST3 class ID stable so existing Nuendo projects can continue to identify the
+plug-in class. This repository does not contain a compiled VST3 bundle, so the installed plug-in
+does not change until it is rebuilt, packaged with these identifiers and installed in Nuendo.
 
 ## 2. NeoCP — MIT License
 

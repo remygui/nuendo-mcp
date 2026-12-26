@@ -5,7 +5,7 @@
 - **Apache License 2.0 全文**：[`LICENSE`](LICENSE)（与上游 cubase-mcp 1.0.2 逐字节一致）。
 - **上游署名与商标声明**：[`NOTICE`](NOTICE)（保留上游原文，并追加本仓库的衍生说明）。
 - **修改清单**：[`UPSTREAM.md`](UPSTREAM.md)，含 14 个被修改文件及其用途。
-- **完整补丁**：[`patches/nuendo13-reader16.patch`](patches/nuendo13-reader16.patch)。
+- **完整补丁**：[`patches/nuendo13-reader.patch`](patches/nuendo13-reader.patch)。
 
 Reader 插件的源代码来自 Apache-2.0 的 cubase-mcp，允许再分发修改版本，前提是随附 `LICENSE`、
 保留 `NOTICE`、并标注修改。以上三项均已满足。本仓库不附带任何第三方 VST3 二进制，使用前需按

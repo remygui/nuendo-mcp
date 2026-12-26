@@ -1,40 +1,81 @@
-# nuendo-mcp
+# Nuendo_MCP
 
-一个 MCP stdio 服务，统一 NeoCP 的 MIDI Remote 控制与 Reader 16 的 Nuendo 工程读取。当前适配 Nuendo 13，代码版本由 `routes.json` 的 `version` 指定。
+**Nuendo_MCP** is a local [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server for controlling and inspecting a Nuendo project from an AI agent.
 
-> **Derivative work.** 本项目基于两个上游开源项目改造：
->
-> - [cubase-mcp](https://github.com/johannhartmann/cubase-mcp) by
->   [@johannhartmann](https://github.com/johannhartmann) — **Apache License 2.0**。
->   这里的 Reader 插件是它 VST3 扩展的修改版，已适配 Nuendo 13。修改清单见
->   [UPSTREAM.md](UPSTREAM.md)，完整补丁见
->   [patches/nuendo13-reader16.patch](patches/nuendo13-reader16.patch)。
-> - [NeoCP](https://github.com/neox69/NeoCP) by [@neox69](https://github.com/neox69) —
->   **MIT License**，作为未修改的运行时依赖使用。
->
-> 与 Steinberg、Yamaha 及上述作者无隶属、背书或支持关系。Cubase、Nuendo、VST 是 Steinberg
-> Media Technologies GmbH 的商标。
+It combines two ways of communicating with Nuendo:
 
-**English:** `nuendo-mcp` is a unified MCP (stdio) server that bridges NeoCP's MIDI Remote control and a
-Nuendo 13 build of the [cubase-mcp](https://github.com/johannhartmann/cubase-mcp) Reader plug-in. It needs
-Nuendo 13 on macOS (Apple silicon), NeoCP 1.3.4, and a Reader plug-in built from the bundled patch.
-See [Agent接入.md](Agent接入.md) for the client configuration.
+1. **NeoCP over MIDI Remote** for transport and mixer operations exposed by Nuendo's MIDI Remote API.
+2. **Nuendo MCP Reader VST3** for project inspection and Reader-backed operations that need access from inside the Nuendo host.
 
-## 使用
+The MCP server presents both backends through one local `stdio` connection. An MCP-compatible agent can use it when the agent and Nuendo are running on the same Mac. A remote-only agent cannot reach the local Nuendo instance without a separately configured bridge.
 
-- 在 Nuendo 中安装并启用已适配的 Reader 16 VST3。工程内显示名称可能仍为 Nuendo MCP Reader 9。启动 Nuendo 时设置 `CUBASE_MCP_ACCESS=observe` 与 `CUBASE_MCP_INSERT=1`。本机可用 `启动Nuendo-Reader.command`。
-- 安装 NeoCP 1.3.4 与 Python MCP 依赖。`run.command` 默认使用 `~/.local/share/uv/tools/neocp/bin/python`，也可设置 `NUENDO_UNIFIED_PYTHON`。
-- 把 `run.command` 配置为 Agent 的本地 stdio MCP 命令。多个 Agent 应轮流连接，保持单一 NeoCP 端口实例。先调用 `unified_status`。
-- 写入权限由 `NUENDO_UNIFIED_ACCESS` 与本机 Reader 授权共同控制。不要提交密钥。详见 [Agent 接入](Agent接入.md)。
+> **Canonical Reader name:** `Nuendo MCP Reader`. The Nuendo plug-in display name and the Reader probe identity use this same name.
 
-## 可靠性边界
+## How it works
 
-物理 MIDI bank 翻页已禁用。全工程读取用 `reader_mixer_page`，跨页音量与声像写入用 `reader_mix_batch`。写前确认工程与对象，写后检查逐项回读。第三方插件的同轨批量写入使用 `plugin_parameter_batch`。失败批次可能已有部分操作成功，请检查 `results` 后再处理。
+```text
+MCP-compatible local agent
+          │ MCP stdio
+          ▼
+     Nuendo_MCP server
+       ┌──┴───────────┐
+       │              │
+ NeoCP / MIDI     Reader VST3
+ Remote API       in Nuendo
+       │              │
+       └────── Nuendo 13 ──────┘
+```
 
-## 开发
+### 1. MIDI Remote route: NeoCP
 
-运行 `python -B -m unittest discover -s . -p 'test_*.py'`。现有测试包含模拟宿主与本机实测样本。测试数据和历史构建保留在工作区原来的 `Nuendo-MCP-Probe`，不属于发布源码。
+NeoCP connects to Nuendo through its MIDI Remote integration and CoreMIDI. It handles the host controls available through that route, including transport and mixer or plug-in parameter operations. The unified server starts and owns the NeoCP instance; keep one active service instance so Nuendo and the client use the same virtual MIDI ports.
 
-仓库不含 Reader 16 VST3 二进制。Reader 由上游 [cubase-mcp](https://github.com/johannhartmann/cubase-mcp) 1.0.2 加本仓库的
-[补丁](patches/nuendo13-reader16.patch) 构建：解压上游源码后在根目录执行 `patch -p1 < patches/nuendo13-reader16.patch`，
-再按上游文档编译打包。修改清单见 [UPSTREAM.md](UPSTREAM.md)。运行时还需要本机 Nuendo、NeoCP MIDI Remote 脚本和授权配置。第三方 NeoCP 与 Reader 的许可与署名见 `LICENSE` 与 `NOTICE`。
+### 2. VST3 route: Nuendo MCP Reader
+
+The Reader is inserted in the Nuendo project and exposes host-context project data and Reader-backed operations to the local unified server. It is commonly placed on Stereo Out, though the key requirement is that the plug-in is loaded in the open Nuendo project. The Reader's local endpoint is an internal backend connection; MCP clients should connect to `run.command`, not directly to port `7728`.
+
+The two routes have different capabilities. `routes.json` records which backend serves each command. Some operations require both a NeoCP write and a Reader read-back; the unified server coordinates those steps and applies the configured access policy.
+
+Typical uses include checking the active project and mixer pages, inspecting track inserts and send states, controlling playback, adjusting track volume and pan, and reading or changing supported third-party plug-in parameters. Availability varies by command and Nuendo version; check `routes.json` before relying on a particular operation.
+
+## Current target and status
+
+- Host: Nuendo 13 on macOS.
+- NeoCP runtime: 1.3.4.
+- Unified route configuration: version **1.6.5** (`routes.json`).
+- Reader identity and Nuendo plug-in display/search name: **Nuendo MCP Reader**.
+- The VST3 binary is not included in this repository. Build instructions and upstream modifications are documented in [UPSTREAM.md](UPSTREAM.md).
+
+The source patch and route metadata use the canonical name now. The plug-in currently installed on a Mac keeps its existing name until the VST3 is rebuilt, packaged with the identity in [UPSTREAM.md](UPSTREAM.md), installed, and rescanned by Nuendo.
+
+This repository contains a Nuendo 13 adaptation of the Reader from [cubase-mcp](https://github.com/johannhartmann/cubase-mcp), plus the unified server and routing layer. NeoCP is used as an installed runtime dependency. See [NOTICE](NOTICE), [LICENSE](LICENSE), and [UPSTREAM.md](UPSTREAM.md) for attribution, license material, and the modification record. This project is independent and is not affiliated with Steinberg, Yamaha, or the upstream authors.
+
+## Quick start
+
+1. Install and enable the NeoCP MIDI Remote integration in Nuendo.
+2. Install/build the Reader VST3 described in [UPSTREAM.md](UPSTREAM.md), then insert **`Nuendo MCP Reader`** in the open project.
+3. Start Nuendo with the Reader environment settings described in [Agent接入.md](Agent接入.md), or use `启动Nuendo-Reader.command` on the configured development machine.
+4. Configure your local MCP client to start `run.command` as a `stdio` server. Set the executable path and access mode for your machine; the example is in [Agent接入.md](Agent接入.md).
+5. Call `unified_status` first. Confirm the project identity and both backend states before making changes.
+
+## Safety and known limits
+
+- Use one unified service instance at a time. Separate NeoCP processes can create separate virtual MIDI port pairs.
+- Start with observe/read-only access. Writes are controlled by `NUENDO_UNIFIED_ACCESS` and the Reader's local authorization policy. Do not put credentials in this repository or a shared agent configuration.
+- Confirm the active project and target objects before writes, then read the changed values back. A failed batch can leave earlier items applied; inspect its per-item results before retrying.
+- Physical MIDI bank paging is disabled for project-wide navigation. Use Reader-backed page reads; cross-page mixer writes use `reader_mix_batch` where authorized.
+- Reader support depends on Nuendo's internal interfaces and can change with host updates. `routes.json` marks unavailable or partially supported operations. This is not a claim that every upstream tool works in Nuendo 13.
+
+See [Agent接入.md](Agent接入.md) for client setup, authorization, and operation-specific details.
+
+## Development
+
+The unified server is Python. Its route table and backend selection are in `routes.json`; `run.command` is the local MCP stdio entry point. Reader source changes are supplied as a patch against the documented upstream source. The compiled VST3 and local credentials are intentionally not part of this repository.
+
+For build provenance and patch application, see [UPSTREAM.md](UPSTREAM.md). For agent setup, see [Agent接入.md](Agent接入.md).
+
+---
+
+## English summary
+
+Nuendo_MCP is a local MCP stdio server that joins NeoCP's MIDI Remote route and a Nuendo-hosted Reader VST3 route behind one interface. **`Nuendo MCP Reader`** is the canonical name for both the plug-in display name and Reader probe identity. The project targets Nuendo 13 on macOS; the agent must be able to launch a local stdio process on the same Mac. See the Chinese sections and linked setup documents for current requirements and limitations.

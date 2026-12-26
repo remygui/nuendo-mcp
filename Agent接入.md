@@ -1,6 +1,8 @@
 # Nuendo_MCP 接入
 
-目标环境是本机 macOS、Nuendo 13、Reader 16、NeoCP 1.3.4 与现有 MCP Python SDK。Agent 须能在这台 Mac 上启动本地 stdio 子进程。纯云端或只支持 HTTP 的客户端没有直接通道。不要把 Reader 的 7728 当统一服务地址。
+Nuendo_MCP 把两条 Nuendo 通路接到一个本地 MCP `stdio` 服务：NeoCP 通过 MIDI Remote/CoreMIDI 处理 MIDI Remote API 能力；Nuendo 内的 Reader VST3 提供工程读取和 Reader 后端操作。客户端连接 `run.command`，统一层按 `routes.json` 把调用交给对应后端。当前路由版本是 1.6.5。
+
+Nuendo 插件列表搜索 **`Nuendo MCP Reader`**。Nuendo 插件显示名和 Reader 探针识别名统一使用这个名称。目标环境是本机 macOS、Nuendo 13、NeoCP 1.3.4 与现有 MCP Python SDK。Agent 须能在这台 Mac 上启动本地 stdio 子进程；纯云端或只支持 HTTP 的客户端没有直接通道。不要把 Reader 的 7728 当统一服务地址。
 
 ## 交给另一位 Agent
 
@@ -20,7 +22,7 @@
 }
 ```
 
-默认解释器位于用户主目录下 `.local/share/uv/tools/neocp/bin/python`，可通过 NUENDO_UNIFIED_PYTHON 指定装有 neocp 和 mcp 的解释器。run.command 未指定权限时沿用 assist。启动 Nuendo 使用同目录的启动Nuendo-Reader.command。Stereo Out 挂一个 Nuendo MCP Reader 9。先确认当前项目名称。只读分页用 reader_mixer_page，后续请求传入首页 layout 作为 expected_layout。不要使用 bank。
+默认解释器位于用户主目录下 `.local/share/uv/tools/neocp/bin/python`，可通过 NUENDO_UNIFIED_PYTHON 指定装有 neocp 和 mcp 的解释器。run.command 未指定权限时沿用 assist。启动 Nuendo 使用同目录的启动Nuendo-Reader.command。把 **Nuendo MCP Reader** 插入当前工程（通常放在 Stereo Out），再启动 MCP 服务。先确认当前项目名称。只读分页用 reader_mixer_page，后续请求传入首页 layout 作为 expected_layout。不要使用 bank。
 
 ## 跨页修改
 
@@ -28,7 +30,7 @@ reader_mix_batch 要求统一层和 Reader 均有 assist 或 full 权限。Reade
 
 ## 验收边界
 
-通用 SDK 的 stdio 验收使用模拟后端，测试命令为解释器加 -B -m unittest test_portable。Reader 真机只验证 -02 两轨声像，未验证跨页音量写入、其他 Agent 的实际宿主集成或并发。服务重载后先确认 1.6.0。若客户端限制工具数量，确认能列出实际需要的工具。
+通用 SDK 的 stdio 验收使用模拟后端，测试命令为解释器加 -B -m unittest test_portable。Reader 真机记录只覆盖已注明的测试范围，不代表其他 Agent 的宿主集成或并发已验证。服务重载后以 `unified_status.routes_version` 对照 `routes.json`。若客户端限制工具数量，确认能列出实际需要的工具。
 
 ## 1.6.2 本机常驻授权
 
