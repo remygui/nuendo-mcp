@@ -1,4 +1,4 @@
-diff -ruN -x __pycache__ -x *.pyc a/source/abi_fingerprints.inc b/source/abi_fingerprints.inc
+diff -ruN a/source/abi_fingerprints.inc b/source/abi_fingerprints.inc
 --- a/source/abi_fingerprints.inc	2026-12-22 22:01:22
 +++ b/source/abi_fingerprints.inc	2026-12-26 14:30:43
 @@ -1,8998 +1,6264 @@
@@ -15595,7 +15595,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/abi_fingerprints.inc b/source/abi_fin
 +    {"FNPath::folder", 22, 1, "Path"},
  };
 -/* 745 slot entries (711 anchors), 125 patterns, 65933 words */
-diff -ruN -x __pycache__ -x *.pyc a/source/abi_resolver.cpp b/source/abi_resolver.cpp
+diff -ruN a/source/abi_resolver.cpp b/source/abi_resolver.cpp
 --- a/source/abi_resolver.cpp	2026-12-22 22:01:22
 +++ b/source/abi_resolver.cpp	2026-12-24 13:03:41
 @@ -2,6 +2,7 @@
@@ -15763,7 +15763,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/abi_resolver.cpp b/source/abi_resolve
  
  int slotOf (const void* obj, const Method& m)
  {
-diff -ruN -x __pycache__ -x *.pyc a/source/abi_resolver.h b/source/abi_resolver.h
+diff -ruN a/source/abi_resolver.h b/source/abi_resolver.h
 --- a/source/abi_resolver.h	2026-12-22 22:01:22
 +++ b/source/abi_resolver.h	2026-12-23 23:07:08
 @@ -20,6 +20,10 @@
@@ -15777,7 +15777,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/abi_resolver.h b/source/abi_resolver.
  #ifdef _WIN32
  /** MSVC moves some virtual methods to a secondary interface. */
  int windowsDispatch (const void*& obj, const Method& m);
-diff -ruN -x __pycache__ -x *.pyc a/source/compat.cpp b/source/compat.cpp
+diff -ruN a/source/compat.cpp b/source/compat.cpp
 --- a/source/compat.cpp	2026-12-22 22:01:22
 +++ b/source/compat.cpp	2026-12-24 10:54:07
 @@ -81,7 +81,8 @@
@@ -15790,7 +15790,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/compat.cpp b/source/compat.cpp
  		auto* h = (const mach_header_64*)_dyld_get_image_header (0);
  		if (h && h->magic == MH_MAGIC_64)
  		{
-diff -ruN -x __pycache__ -x *.pyc a/source/compat.h b/source/compat.h
+diff -ruN a/source/compat.h b/source/compat.h
 --- a/source/compat.h	2026-12-22 22:01:22
 +++ b/source/compat.h	2026-12-24 10:54:07
 @@ -12,6 +12,7 @@
@@ -15801,7 +15801,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/compat.h b/source/compat.h
  	std::string version;   // CFBundleVersion, e.g. 16.0.5.174
  	std::string uuid;      // LC_UUID of the Cubase executable (per architecture)
  	std::string arch;      // arm64 / x86_64
-diff -ruN -x __pycache__ -x *.pyc a/source/cubase_abi.h b/source/cubase_abi.h
+diff -ruN a/source/cubase_abi.h b/source/cubase_abi.h
 --- a/source/cubase_abi.h	2026-12-22 22:01:22
 +++ b/source/cubase_abi.h	2026-12-26 14:30:44
 @@ -123,8 +123,8 @@
@@ -15833,7 +15833,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/cubase_abi.h b/source/cubase_abi.h
  constexpr Abi::Method SetPath {"PArrangement::setPath", 28};               // (FNPath* or null)
  constexpr Abi::Method DesktopIsModal {"UDesktop::isModal", 120};           // () -> bool, a dialog is open
  } // namespace DocSlot
-diff -ruN -x __pycache__ -x *.pyc a/source/introspect.cpp b/source/introspect.cpp
+diff -ruN a/source/introspect.cpp b/source/introspect.cpp
 --- a/source/introspect.cpp	2026-12-22 22:01:22
 +++ b/source/introspect.cpp	2026-12-24 16:05:19
 @@ -348,7 +348,15 @@
@@ -15885,7 +15885,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/introspect.cpp b/source/introspect.cp
  	if (!f)
  		return {{"error", "cannot read " + path}};
  	std::stringstream ss;
-diff -ruN -x __pycache__ -x *.pyc a/source/mcp_server.cpp b/source/mcp_server.cpp
+diff -ruN a/source/mcp_server.cpp b/source/mcp_server.cpp
 --- a/source/mcp_server.cpp	2026-12-22 22:01:22
 +++ b/source/mcp_server.cpp	2026-12-24 10:50:51
 @@ -1075,8 +1075,8 @@
@@ -15899,10 +15899,18 @@ diff -ruN -x __pycache__ -x *.pyc a/source/mcp_server.cpp b/source/mcp_server.cp
  		if (int p = atoi (e); p > 0 && p < 65536)
  			gPort = p;
  #ifdef _WIN32
-diff -ruN -x __pycache__ -x *.pyc a/source/plugin.cpp b/source/plugin.cpp
+diff -ruN a/source/plugin.cpp b/source/plugin.cpp
 --- a/source/plugin.cpp	2026-12-22 22:01:22
-+++ b/source/plugin.cpp	2026-12-24 10:50:51
-@@ -20,6 +20,7 @@
++++ b/source/plugin.cpp	2026-12-26 21:42:04
+@@ -1,5 +1,7 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // Copyright 2026 Johann-Peter Hartmann
++// Modified 2026 by KY Audio for the Nuendo 13 adaptation: factory vendor URL retargeted.
++// See UPSTREAM.md in the distributing repository.
+ // Project plug-in and stereo insert entry points for Cubase 15 and 16.
+ #include "projectplugin_iface.h"
+ 
+@@ -20,6 +22,7 @@
  #include "pluginterfaces/vst/ivstaudioprocessor.h"
  #include "pluginterfaces/vst/ivstprocesscontext.h"
  
@@ -15910,7 +15918,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/plugin.cpp b/source/plugin.cpp
  #include <algorithm>
  #include <cstdlib>
  #include <cstring>
-@@ -59,21 +60,23 @@
+@@ -59,21 +62,23 @@
  		if (!projectPlugin)
  		{
  			const char* enable = std::getenv ("CUBASE_MCP_INSERT");
@@ -15938,7 +15946,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/plugin.cpp b/source/plugin.cpp
  		return kResultOk;
  	}
  
-@@ -94,7 +97,7 @@
+@@ -94,7 +99,7 @@
  		if (it != instances.end ())
  		{
  			mcpServerRelease ();
@@ -15947,9 +15955,12 @@ diff -ruN -x __pycache__ -x *.pyc a/source/plugin.cpp b/source/plugin.cpp
  			instances.erase (std::find (instances.begin (), instances.end (), this));
  			if (instances.empty ())
  			{
-@@ -222,18 +225,10 @@
+@@ -220,20 +225,12 @@
+ } // namespace CubaseMcp
+ 
  //------------------------------------------------------------------------
- BEGIN_FACTORY_DEF (CUBASE_MCP_VENDOR, "https://github.com/johannhartmann/cubase-mcp", "")
+-BEGIN_FACTORY_DEF (CUBASE_MCP_VENDOR, "https://github.com/johannhartmann/cubase-mcp", "")
++BEGIN_FACTORY_DEF (CUBASE_MCP_VENDOR, "https://github.com/remygui/nuendo-mcp", "")
  
 -	DEF_CLASS2 (INLINE_UID_FROM_FUID (CubaseMcp::kPluginUID),
 -	            PClassInfo::kManyInstances,
@@ -15969,7 +15980,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/plugin.cpp b/source/plugin.cpp
  	            CUBASE_MCP_VERSION_STR, kVstVersionString, CubaseMcp::CubaseMcpPlugin::createInsert)
  
  END_FACTORY
-diff -ruN -x __pycache__ -x *.pyc a/source/project_api.cpp b/source/project_api.cpp
+diff -ruN a/source/project_api.cpp b/source/project_api.cpp
 --- a/source/project_api.cpp	2026-12-22 22:01:22
 +++ b/source/project_api.cpp	2026-12-26 13:09:04
 @@ -1,6 +1,9 @@
@@ -16182,7 +16193,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/project_api.cpp b/source/project_api.
  	if (!d.doc)
  		throw std::runtime_error ("no active project");
  	if (!Abi::plausibleObject (d.doc, 38) || Introspect::className (d.doc) != "Steinberg::PArrangement")
-diff -ruN -x __pycache__ -x *.pyc a/source/project_api.h b/source/project_api.h
+diff -ruN a/source/project_api.h b/source/project_api.h
 --- a/source/project_api.h	2026-12-22 22:01:22
 +++ b/source/project_api.h	2026-12-23 23:07:05
 @@ -204,6 +204,7 @@
@@ -16193,7 +16204,7 @@ diff -ruN -x __pycache__ -x *.pyc a/source/project_api.h b/source/project_api.h
  nlohmann::json projectBrief ();            // {open, id, name, tracks} of the open project; open false without one
  std::string projectId ();                 // the open project (changes when another project is active)
  std::string fingerprint (const TimeMap& tm, bool stable = false); // content hash: tracks, parts, notes, markers, tempo, signatures
-diff -ruN -x __pycache__ -x *.pyc a/source/save_plan.h b/source/save_plan.h
+diff -ruN a/source/save_plan.h b/source/save_plan.h
 --- a/source/save_plan.h	2026-12-22 22:01:22
 +++ b/source/save_plan.h	2026-12-26 13:11:24
 @@ -101,7 +101,9 @@
@@ -16244,9 +16255,9 @@ diff -ruN -x __pycache__ -x *.pyc a/source/save_plan.h b/source/save_plan.h
  	if (s.otherVersion)
  		throw std::runtime_error ("this project was last saved by another version of Cubase, and saving would replace it in this version's format; Cubase asks "
  		                          "the user about that: they save it once in Cubase, or use copy: true");
-diff -ruN -x __pycache__ -x *.pyc a/source/tools.cpp b/source/tools.cpp
+diff -ruN a/source/tools.cpp b/source/tools.cpp
 --- a/source/tools.cpp	2026-12-22 22:01:22
-+++ b/source/tools.cpp	2026-12-24 23:02:12
++++ b/source/tools.cpp	2026-12-26 21:42:04
 @@ -44,6 +44,7 @@
  #include "host_classes.h"
  #else
@@ -16333,7 +16344,25 @@ diff -ruN -x __pycache__ -x *.pyc a/source/tools.cpp b/source/tools.cpp
  		}
  		else
  		{
-diff -ruN -x __pycache__ -x *.pyc a/tests/abi_test.cpp b/tests/abi_test.cpp
+diff -ruN a/source/version.h b/source/version.h
+--- a/source/version.h	2026-12-22 22:01:22
++++ b/source/version.h	2026-12-26 21:35:46
+@@ -1,11 +1,13 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // Copyright 2026 Johann-Peter Hartmann
++// Modified 2026 by KY Audio for the Nuendo 13 adaptation: vendor string retargeted.
++// See UPSTREAM.md in the distributing repository.
+ #pragma once
+ // The version comes from project(VERSION) in CMakeLists.txt.
+ #ifndef CUBASE_MCP_VERSION_STR
+ #error "CUBASE_MCP_VERSION_STR is set by CMakeLists.txt"
+ #endif
+-#define CUBASE_MCP_VENDOR "cubase-mcp"
++#define CUBASE_MCP_VENDOR "KY Audio"
+ #define CUBASE_MCP_NAME "Cubase MCP"
+ // VST3 class category under which Cubase 16 lists project plug-ins (Flow Rack). Found in the Cubase binary.
+ #define CUBASE_PROJECT_PLUGIN_CLASS "Project Plugin Audio Class"
+diff -ruN a/tests/abi_test.cpp b/tests/abi_test.cpp
 --- a/tests/abi_test.cpp	2026-12-22 22:01:22
 +++ b/tests/abi_test.cpp	2026-12-26 14:31:23
 @@ -184,16 +184,20 @@

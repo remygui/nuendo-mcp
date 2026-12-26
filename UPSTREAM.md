@@ -35,6 +35,7 @@ header or at the changed site.
 | `source/project_api.h` | Declarations for project access |
 | `source/save_plan.h` | Save-plan rules |
 | `source/tools.cpp` | Tool implementations and access checks |
+| `source/version.h` | Factory vendor and product strings |
 | `tests/abi_test.cpp` | Test updated for the Nuendo 13 slot layout |
 
 The plug-in binary is **not** distributed in this repository. Build it from upstream 1.0.2 plus the
@@ -48,6 +49,11 @@ directory, `NuendoMCPReader` as the executable and `local.mixformgod.NuendoMCPRe
 identifier. Keep the VST3 class ID stable so existing Nuendo projects can continue to identify the
 plug-in class. This repository does not contain a compiled VST3 bundle, so the installed plug-in
 does not change until it is rebuilt, packaged with these identifiers and installed in Nuendo.
+
+The factory vendor string is **`KY Audio`** and the factory URL points at this repository
+(`https://github.com/remygui/nuendo-mcp`), so the plug-in no longer presents itself under the upstream
+vendor name in the host's plug-in list. The class ID is unchanged by this, which is why an existing
+project still resolves the plug-in after the rename.
 
 ## 2. NeoCP — MIT License
 

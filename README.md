@@ -109,7 +109,7 @@ applies the access policy.
 - Host: Nuendo 13 on macOS (Apple silicon).
 - NeoCP runtime: 1.3.4.
 - Route configuration: version **1.6.5** (`routes.json`, 187 routes).
-- Reader identity and plug-in display name: **Nuendo MCP Reader**.
+- Reader identity: plug-in display name **Nuendo MCP Reader**, factory vendor **KY Audio**.
 - The VST3 binary is not included. Build instructions and the modification record are in
   [UPSTREAM.md](UPSTREAM.md).
 
@@ -120,8 +120,8 @@ installed and rescanned by Nuendo.
 ## Quick start
 
 1. Install and enable the NeoCP MIDI Remote integration in Nuendo.
-2. Build the Reader VST3 as described in [UPSTREAM.md](UPSTREAM.md), then insert **`Nuendo MCP Reader`** in the
-   open project.
+2. Build the Reader VST3 as described in [UPSTREAM.md](UPSTREAM.md), then insert **`Nuendo MCP Reader`**
+   (listed under vendor **KY Audio**) in the open project.
 3. Start Nuendo with the Reader environment settings described in [Agent接入.md](Agent接入.md), or use
    `启动Nuendo-Reader.command` on the configured development machine.
 4. Point your local MCP client at `run.command` as a `stdio` server. Set the interpreter path and access mode
@@ -165,7 +165,7 @@ This project would not exist without two open-source projects, both of which des
 
 - **[cubase-mcp](https://github.com/johannhartmann/cubase-mcp)** by
   [@johannhartmann](https://github.com/johannhartmann) — Apache License 2.0. The Reader plug-in is a modified
-  build of his VST3 extension; the 14 modified files and their purpose are listed in
+  build of his VST3 extension; the 15 modified files and their purpose are listed in
   [UPSTREAM.md](UPSTREAM.md), and the complete diff is in
   [patches/nuendo13-reader.patch](patches).
 - **[NeoCP](https://github.com/neox69/NeoCP)** by [@neox69](https://github.com/neox69) — MIT License. Used as an
