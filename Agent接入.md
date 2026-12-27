@@ -22,7 +22,18 @@ Nuendo 插件列表搜索 **`Nuendo MCP Reader`**。Nuendo 插件显示名和 Re
 }
 ```
 
-默认解释器位于用户主目录下 `.local/share/uv/tools/neocp/bin/python`，可通过 NUENDO_UNIFIED_PYTHON 指定装有 neocp 和 mcp 的解释器。run.command 未指定权限时沿用 assist。启动 Nuendo 使用同目录的启动Nuendo-Reader.command。把 **Nuendo MCP Reader** 插入当前工程（通常放在 Stereo Out），再启动 MCP 服务。先确认当前项目名称。只读分页用 reader_mixer_page，后续请求传入首页 layout 作为 expected_layout。不要使用 bank。
+默认解释器位于用户主目录下 `.local/share/uv/tools/neocp/bin/python`，可通过 NUENDO_UNIFIED_PYTHON 指定装有 neocp 和 mcp 的解释器。run.command 未指定权限时沿用 assist。
+
+### 新工程与日常启动顺序
+
+1. 先退出 Nuendo（如有未保存内容先保存），运行同目录的 `启动Nuendo-Reader.command`。它会带上 Reader 初始化需要的环境变量并启动 Nuendo；Nuendo 已运行时脚本会拒绝启动第二个实例。打开已有工程时，可把工程的绝对 `.npr` 路径作为唯一参数传入。新工程则启动后在 Nuendo 里新建。
+2. 确认工程的 Stereo Out 上有且只有一个启用的 **Nuendo MCP Reader**。已有就保留，不要重复插入；没有再插入一个。
+3. 启动 MCP 客户端的 `run.command`（stdio 服务）。不要把 Reader 的 7728 端口填到客户端配置里，客户端连接的是 `run.command`。
+4. 先调用 `unified_status`，确认 NeoCP 与 Reader 都已连接；再用 `project_summary` 确认工程身份，用 `get_inserts` 检查 Stereo Out 插槽。
+
+以后每次开新工程都按以上顺序检查。Reader 显示断开时，先核对 Nuendo 是否由启动脚本启动、Stereo Out 是否有单个启用的 Reader；不要在 Nuendo 已打开时重复运行启动脚本。
+
+只读分页用 `reader_mixer_page`，后续请求传入首页 layout 作为 expected_layout。不要使用 bank。
 
 ## 跨页修改
 
@@ -34,9 +45,9 @@ reader_mix_batch 要求统一层和 Reader 均有 assist 或 full 权限。Reade
 
 ## 1.6.2 本机常驻授权
 
-本机 Reader 读取 ~/Library/Application Support/cubase-mcp/access.json。默认 observe，nuendo-unified 的 assist 需要密钥。统一层只在启动时、ACCESS 为 assist 或 full、URL 为 http://127.0.0.1:7728/mcp 时自动从该文件读取与本机 Reader 一致的密钥。文件须为当前用户所有、非符号链接且组和其他用户无权限。不要把密钥复制到项目、聊天或 Agent 配置。显式环境变量 CUBASE_MCP_KEY 仍是独立授权途径。其他同用户进程若能读取文件，也能取到密钥，此方案无法隔离同一 macOS 账户内的应用。
+本机 Reader 读取 ~/Library/Application Support/Nuendo MCP Reader/access.json。旧文件可用 `python3 migrate_access_config.py` 复制到新位置；旧文件会保留。统一层优先读取新路径，并临时兼容旧路径。默认 observe，nuendo-unified 的 assist 需要密钥。统一层只在启动时、ACCESS 为 assist 或 full、URL 为 http://127.0.0.1:7728/mcp 时自动读取与本机 Reader 一致的密钥。文件须为当前用户所有、非符号链接且组和其他用户无权限。不要把密钥复制到项目、聊天或 Agent 配置。新变量名为 NUENDO_MCP_KEY，CUBASE_MCP_KEY 仍作为迁移期别名。其他同用户进程若能读取文件，也能取到密钥，此方案无法隔离同一 macOS 账户内的应用。
 
-换客户端前先释放唯一实例。授权随使用该配置的统一服务生效，并不限定于某个工程。若需要只读，显式设 NUENDO_UNIFIED_ACCESS=observe 并清除 CUBASE_MCP_KEY。撤销 Reader 授权时从本机策略中移除对应客户端和密钥并重新核对 cubase_status。不要再用旧版 bench_reader_02.py 创建临时授权文件，常驻策略文件已存在。
+换客户端前先释放唯一实例。授权随使用该配置的统一服务生效，并不限定于某个工程。若需要只读，显式设 NUENDO_UNIFIED_ACCESS=observe 并清除 NUENDO_MCP_KEY 与旧别名 CUBASE_MCP_KEY。撤销 Reader 授权时从本机策略中移除对应客户端和密钥并重新核对 cubase_status。不要再用旧版 bench_reader_02.py 创建临时授权文件，常驻策略文件已存在。
 
 ## 1.6.4 同轨批量插件调节
 

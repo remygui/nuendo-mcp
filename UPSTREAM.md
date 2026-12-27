@@ -22,6 +22,7 @@ header or at the changed site.
 
 | File | Purpose of the change |
 |---|---|
+| `CMakeLists.txt` | VST3 bundle vendor and bundle identity |
 | `source/abi_fingerprints.inc` | Reference slots and row offsets for the Nuendo 13 build |
 | `source/cubase_abi.h` | ABI slot numbers for the Nuendo 13 binary layout |
 | `source/abi_resolver.cpp` | Interface resolution against the Nuendo 13 binary |
@@ -60,25 +61,27 @@ identifier. Keep the VST3 class ID stable so existing Nuendo projects can contin
 plug-in class. This repository does not contain a compiled VST3 bundle, so the installed plug-in
 does not change until it is rebuilt, packaged with these identifiers and installed in Nuendo.
 
-The factory vendor string is **`KY Audio`** and the factory URL points at this repository
+The factory vendor string is **`KY audio`** and the factory URL points at this repository
 (`https://github.com/remygui/nuendo-mcp`), so the plug-in no longer presents itself under the upstream
 vendor name in the host's plug-in list. The class ID is unchanged by this, which is why an existing
 project still resolves the plug-in after the rename.
 
-### Deliberately unchanged identifiers
+### Runtime identity migration
 
-Renaming these would break a running installation, so they still carry the upstream name even though
-the product is called Nuendo MCP Reader everywhere the user or the assistant can see it:
+New builds use the Nuendo MCP Reader names for the factory, bundle, runtime configuration and protocol
+identity. `migrate_access_config.py` copies the existing `access.json` from
+`~/Library/Application Support/cubase-mcp/` to
+`~/Library/Application Support/Nuendo MCP Reader/`; it keeps the original file and refuses to overwrite
+an existing destination. The unified server checks the new path first and reads the legacy path as a
+transition fallback.
 
-| Identifier | Why it stays |
-|---|---|
-| `~/Library/Application Support/cubase-mcp/` | Holds `access.json`, the access mode and the local key. The plug-in and the unified layer both read this path; a rename needs a coordinated migration or the access mode silently drops to `observe`. |
-| `~/Library/Caches/cubase-mcp/` and `/tmp/cubase-mcp-*` | Working files, renders and temporary decode files. |
-| `cubase-mcp/mix-setup` | Resource format identifier exchanged with clients. |
-| `x-cubase-mcp-key` | HTTP header that carries the client key. |
-| `{"name": "cubase-mcp"}` in `serverInfo` | Protocol-level server identity. |
-| `CUBASE_MCP_*` environment variables | Read by the plug-in; the launcher and this documentation use the same names. |
-| `cubase-mcp-stdio` | Name of the separate stdio helper program. |
+New runtime variables use the `NUENDO_MCP_*` prefix, and the Reader uses `X-Nuendo-MCP-Key`. For the
+transition to a rebuilt Reader, the launcher and unified server still provide the old `CUBASE_MCP_*`
+variables and `X-Cubase-MCP-Key` aliases. The Reader accepts both headers and both variable prefixes.
+New mix setups use `nuendo-mcp-reader/mix-setup`; existing `cubase-mcp/mix-setup` files remain readable. The MCP `serverInfo.name` is `nuendo-mcp-reader`. The former product identity is accepted only as a migration alias for environment variables and the authorization header; upstream project links and internal source symbols remain unchanged for attribution and compatibility.
+
+The old `cubase_status` backend tool name remains an API compatibility name used by NeoCP and the
+upstream Reader. It does not affect the factory vendor or the Nuendo plug-in search name.
 
 ## 2. NeoCP — MIT License
 

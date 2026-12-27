@@ -15941,7 +15941,7 @@ diff -ruN a/source/mcp_server.cpp b/source/mcp_server.cpp
  	return v;
  }
 -static json serverInfo () { return {{"name", "cubase-mcp"}, {"title", "Cubase MCP"}, {"version", CUBASE_MCP_VERSION_STR}}; }
-+static json serverInfo () { return {{"name", "cubase-mcp"}, {"title", "Nuendo MCP Reader"}, {"version", CUBASE_MCP_VERSION_STR}}; }
++static json serverInfo () { return {{"name", "nuendo-mcp-reader"}, {"title", "Nuendo MCP Reader"}, {"version", CUBASE_MCP_VERSION_STR}}; }
  
  //------------------------------------------------------------------------
  // JSON-RPC
@@ -16010,7 +16010,7 @@ diff -ruN a/source/plugin.cpp b/source/plugin.cpp
 @@ -1,5 +1,7 @@
  // SPDX-License-Identifier: Apache-2.0
  // Copyright 2026 Johann-Peter Hartmann
-+// Modified 2026 by KY Audio for the Nuendo 13 adaptation: factory vendor URL retargeted.
++// Modified 2026 by KY audio for the Nuendo 13 adaptation: factory vendor URL retargeted.
 +// See UPSTREAM.md in the distributing repository.
  // Project plug-in and stereo insert entry points for Cubase 15 and 16.
  #include "projectplugin_iface.h"
@@ -16023,13 +16023,16 @@ diff -ruN a/source/plugin.cpp b/source/plugin.cpp
  #include <algorithm>
  #include <cstdlib>
  #include <cstring>
-@@ -59,21 +62,23 @@
+@@ -59,21 +62,25 @@
  		if (!projectPlugin)
  		{
- 			const char* enable = std::getenv ("CUBASE_MCP_INSERT");
+-			const char* enable = std::getenv ("CUBASE_MCP_INSERT");
++			const char* enable = std::getenv ("NUENDO_MCP_INSERT");
++            if (!enable) enable = std::getenv ("CUBASE_MCP_INSERT"); // legacy alias
 -			if (!enable || std::strcmp (enable, "1") || !Compat::build ().inCubase)
 +			const char* path = _dyld_get_image_name (0);
-+            const char* access = std::getenv ("CUBASE_MCP_ACCESS");
++            const char* access = std::getenv ("NUENDO_MCP_ACCESS");
++            if (!access) access = std::getenv ("CUBASE_MCP_ACCESS"); // legacy alias
 +            if (!path || !std::strstr(path, "/Nuendo 13.app/Contents/MacOS/Nuendo 13") ||
 +                !access || std::strcmp(access, "observe") || !enable || std::strcmp(enable,"1"))
  				return kResultOk;
@@ -16460,7 +16463,7 @@ diff -ruN a/source/stdio_bridge.cpp b/source/stdio_bridge.cpp
  		        {{"protocolVersion", v},
  		         {"capabilities", capabilities},
 -		         {"serverInfo", {{"name", "cubase-mcp"}, {"title", "Cubase MCP"}, {"version", CUBASE_MCP_VERSION_STR}}},
-+		         {"serverInfo", {{"name", "cubase-mcp"}, {"title", "Nuendo MCP Reader"}, {"version", CUBASE_MCP_VERSION_STR}}},
++		         {"serverInfo", {{"name", "nuendo-mcp-reader"}, {"title", "Nuendo MCP Reader"}, {"version", CUBASE_MCP_VERSION_STR}}},
  		         {"instructions", offlineText ()}}}});
  		watchForServer ();
  	}
@@ -16781,7 +16784,7 @@ diff -ruN a/source/version.h b/source/version.h
 @@ -1,11 +1,13 @@
  // SPDX-License-Identifier: Apache-2.0
  // Copyright 2026 Johann-Peter Hartmann
-+// Modified 2026 by KY Audio for the Nuendo 13 adaptation: vendor string retargeted.
++// Modified 2026 by KY audio for the Nuendo 13 adaptation: vendor string retargeted.
 +// See UPSTREAM.md in the distributing repository.
  #pragma once
  // The version comes from project(VERSION) in CMakeLists.txt.
@@ -16790,7 +16793,7 @@ diff -ruN a/source/version.h b/source/version.h
  #endif
 -#define CUBASE_MCP_VENDOR "cubase-mcp"
 -#define CUBASE_MCP_NAME "Cubase MCP"
-+#define CUBASE_MCP_VENDOR "KY Audio"
++#define CUBASE_MCP_VENDOR "KY audio"
 +#define CUBASE_MCP_NAME "Nuendo MCP Reader"
  // VST3 class category under which Cubase 16 lists project plug-ins (Flow Rack). Found in the Cubase binary.
  #define CUBASE_PROJECT_PLUGIN_CLASS "Project Plugin Audio Class"
@@ -17230,3 +17233,80 @@ diff -ruN a/.agents/skills/cubase-vocal-direction/SKILL.md b/.agents/skills/cuba
  ---
  
  # Direct a sung demo
+diff -ruN a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -90,14 +90,14 @@
+     target_sources(CubaseMCP PRIVATE source/macui.cpp source/abi_resolver.cpp)
+     target_link_libraries(CubaseMCP PRIVATE sdk cubase-mcp-skills sqlite3 objc "-framework CoreFoundation" "-framework AudioToolbox")
+     smtg_target_set_bundle(CubaseMCP
+-        BUNDLE_IDENTIFIER io.github.johannhartmann.cubase-mcp
+-        COMPANY_NAME "cubase-mcp"
++        BUNDLE_IDENTIFIER local.mixformgod.NuendoMCPReader
++        COMPANY_NAME "KY audio"
+     )
+     # the SDK sets the bundle identifier and name only for Xcode builds: an empty one leaves the extension unnamed in the
+     # installer package (and its signature identified by the file name)
+     set_target_properties(CubaseMCP PROPERTIES
+-        MACOSX_BUNDLE_GUI_IDENTIFIER io.github.johannhartmann.cubase-mcp.extension
+-        MACOSX_BUNDLE_BUNDLE_NAME CubaseMCP
++        MACOSX_BUNDLE_GUI_IDENTIFIER local.mixformgod.NuendoMCPReader
++        MACOSX_BUNDLE_BUNDLE_NAME NuendoMCPReader
+         MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+         MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+         MACOSX_BUNDLE_LONG_VERSION_STRING ${PROJECT_VERSION}
+
+diff -ruN a/source/mcp_server.cpp b/source/mcp_server.cpp
+--- a/source/mcp_server.cpp
++++ b/source/mcp_server.cpp
+@@ -820,1 +820,3 @@
+-		Tools::setClientKey (req.header ("x-cubase-mcp-key"));
++		std::string clientKey = req.header ("x-nuendo-mcp-key");
++		if (clientKey.empty ()) clientKey = req.header ("x-cubase-mcp-key"); // legacy alias
++		Tools::setClientKey (clientKey);
+diff -ruN a/source/tools.cpp b/source/tools.cpp
+--- a/source/tools.cpp
++++ b/source/tools.cpp
+@@ -14672,1 +14672,4 @@
+-	return std::string (home ? home : "") + "/Library/Application Support/cubase-mcp/access.json";
++	std::string base = std::string (home ? home : "") + "/Library/Application Support/";
++	std::string reader = base + "Nuendo MCP Reader/access.json";
++	struct stat st {};
++	return stat (reader.c_str (), &st) == 0 ? reader : base + "cubase-mcp/access.json"; // legacy fallback
+diff -ruN a/source/tools.cpp b/source/tools.cpp
+--- a/source/tools.cpp
++++ b/source/tools.cpp
+@@ -14760,3 +14760,5 @@
+-	if (const char* e = getenv ("CUBASE_MCP_ACCESS")) // headless setups and tests: overrides the default mode
+-		if (auto a = parseAccess (e))
+-			c.fallback = *a, c.source += " + CUBASE_MCP_ACCESS";
++	const char* envAccess = getenv ("NUENDO_MCP_ACCESS");
++	if (!envAccess) envAccess = getenv ("CUBASE_MCP_ACCESS"); // legacy alias
++	if (envAccess) // headless setups and tests: overrides the default mode
++		if (auto a = parseAccess (envAccess))
++			c.fallback = *a, c.source += " + NUENDO_MCP_ACCESS";
+diff -ruN a/source/mix_setup.h b/source/mix_setup.h
+--- a/source/mix_setup.h
++++ b/source/mix_setup.h
+@@ -26,1 +26,2 @@
+-constexpr const char* kFormat = "cubase-mcp/mix-setup";
++constexpr const char* kFormat = "nuendo-mcp-reader/mix-setup";
++constexpr const char* kLegacyFormat = "cubase-mcp/mix-setup";
+@@ -341,1 +342,1 @@
+-	if (!r.is_object () || r.value ("format", std::string ()) != kFormat)
++	if (!r.is_object () || (r.value ("format", std::string ()) != kFormat && r.value ("format", std::string ()) != kLegacyFormat))
+diff -ruN a/source/stdio_bridge.cpp b/source/stdio_bridge.cpp
+--- a/source/stdio_bridge.cpp
++++ b/source/stdio_bridge.cpp
+@@ -298,2 +298,4 @@
+-	if (const char* key = getenv ("CUBASE_MCP_KEY"); key && *key) // proves the client's name in access.json
+-		headers += "X-Cubase-MCP-Key: " + headerValue (key) + "\r\n";
++	const char* clientKey = getenv ("NUENDO_MCP_KEY");
++	if (!clientKey) clientKey = getenv ("CUBASE_MCP_KEY"); // legacy alias
++	if (clientKey && *clientKey) // proves the client's name in access.json
++		headers += "X-Nuendo-MCP-Key: " + headerValue (clientKey) + "\r\nX-Cubase-MCP-Key: " + headerValue (clientKey) + "\r\n";
+@@ -522,1 +525,3 @@
+-	if (const char* e = getenv ("CUBASE_MCP_PORT"))
++	const char* port = getenv ("NUENDO_READER_PORT");
++	if (!port) port = getenv ("CUBASE_MCP_PORT"); // legacy alias
++	if (const char* e = port)

@@ -99,7 +99,7 @@
 - 宿主：macOS（Apple silicon）上的 Nuendo 13。
 - NeoCP 运行时：1.3.4。
 - 路由配置：版本 **1.6.5**（`routes.json`，187 条路由）。
-- Reader 身份：插件显示名 **Nuendo MCP Reader**，厂家（Vendor）**KY Audio**。
+- Reader 身份：插件显示名 **Nuendo MCP Reader**，厂家（Vendor）**KY audio**。
 - 仓库不包含 VST3 二进制。构建方法与修改记录见 [UPSTREAM.md](UPSTREAM.md)。
 
 补丁与路由元数据已统一使用新名称。已经装在 Mac 上的插件会保留旧名，直到按
@@ -107,13 +107,20 @@
 
 ## 快速开始
 
-1. 在 Nuendo 中安装并启用 NeoCP 的 MIDI Remote 集成。
-2. 按 [UPSTREAM.md](UPSTREAM.md) 构建 Reader VST3，然后在打开的工程里插入 **`Nuendo MCP Reader`**（在厂家 **KY Audio** 下列出）。
-3. 按 [Agent接入.md](Agent接入.md) 的环境变量要求启动 Nuendo，或在已配置的开发机上直接运行
-   `启动Nuendo-Reader.command`。
-4. 把你的本地 MCP 客户端指向 `run.command`（作为 `stdio` 服务）。解释器路径和访问模式按你的机器设置，
-   示例见 [Agent接入.md](Agent接入.md)。
-5. 先调用 `unified_status`，确认工程身份和两个后端的状态，再做任何改动。
+1. 安装并启用 NeoCP 的 MIDI Remote 集成。按 [UPSTREAM.md](UPSTREAM.md) 构建并安装一次 Reader VST3；Nuendo
+   插件列表中应显示为厂家 **KY audio** 下的 **`Nuendo MCP Reader`**。
+2. 先运行 `启动Nuendo-Reader.command`，用它启动 Nuendo 并带上 Reader 所需的环境变量。Nuendo 必须先退出，
+   这个命令会阻止启动第二个实例。打开已有工程时，可把工程的绝对 `.npr` 路径作为唯一参数传给命令。
+   新工程则先用命令启动 Nuendo，再从 Nuendo 菜单新建工程。
+3. 打开工程后，确认有且只有一个已启用的 **`Nuendo MCP Reader`** 实例。通常放在 Stereo Out；工程里已有时
+   保留现有实例，没有时再插入。不要重复插入。
+4. 再用 `run.command` 启动本地 MCP 客户端的 `stdio` 服务。它和启动 Nuendo 的命令是两个不同入口；解释器
+   与访问模式设置见 [Agent接入.md](Agent接入.md)。
+5. 调用 `unified_status`，确认 NeoCP 和 Reader 都显示已连接；随后用 `project_summary` 和
+   `get_inserts(track="Stereo Out")` 核对工程身份与输出插槽，再开始操作。
+
+每开一个新工程，都按第 2–5 步检查。Reader 断开时，先确认 Nuendo 是用启动命令打开、工程的 Stereo Out 上
+只有一个启用的 Reader 插件。Nuendo 已经打开时不要再次运行启动命令。
 
 ## 安全与已知限制
 
@@ -146,7 +153,7 @@ python -B -m unittest discover -s . -p 'test_*.py'   # 36 项测试，无需宿�
 
 - **[cubase-mcp](https://github.com/johannhartmann/cubase-mcp)**，作者
   [@johannhartmann](https://github.com/johannhartmann) —— Apache License 2.0。Reader 插件是他的 VST3 扩展的
-  修改版；52 个被修改的文件及其用途列在 [UPSTREAM.md](UPSTREAM.md)，完整差异见
+  修改版；53 个被修改的文件及其用途列在 [UPSTREAM.md](UPSTREAM.md)，完整差异见
   [patches/nuendo13-reader.patch](patches)。
 - **[NeoCP](https://github.com/neox69/NeoCP)**，作者 [@neox69](https://github.com/neox69) —— MIT License。
   作为未修改的运行时依赖使用，它提供的 MIDI Remote 通道让稳定的宿主写入成为可能。

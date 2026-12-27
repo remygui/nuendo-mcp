@@ -54,21 +54,27 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def local_key(path, access, url):
+def local_key(path, access, url, legacy_path=None):
     if access not in ('assist','full') or url != 'http://127.0.0.1:7728/mcp':
         return None
-    try:
-        with open(path, opener=lambda name, flags: os.open(name, flags | os.O_NOFOLLOW)) as f:
-            info = os.fstat(f.fileno())
-            if info.st_uid != os.getuid() or info.st_mode & 0o077:
-                return None
-            policy = json.load(f)
-        if policy['clients']['nuendo-unified'] != 'assist':
-            return None
-        key = policy['keys']['nuendo-unified']
-        return key if isinstance(key,str) and len(key)>=16 else None
-    except (OSError,ValueError,KeyError,TypeError):
-        return None
+    paths = [Path(path)]
+    if legacy_path is not None:
+        paths.append(Path(legacy_path))
+    for candidate in paths:
+        try:
+            with open(candidate, opener=lambda name, flags: os.open(name, flags | os.O_NOFOLLOW)) as f:
+                info = os.fstat(f.fileno())
+                if info.st_uid != os.getuid() or info.st_mode & 0o077:
+                    continue
+                policy = json.load(f)
+            if policy['clients']['nuendo-unified'] != 'assist':
+                continue
+            key = policy['keys']['nuendo-unified']
+            if isinstance(key,str) and len(key)>=16:
+                return key
+        except (OSError,ValueError,KeyError,TypeError):
+            continue
+    return None
 
 
 class ReaderClient:
@@ -90,8 +96,11 @@ class ReaderClient:
         req = urllib.request.Request(self.url, data=data, method="POST")
         req.add_header("Content-Type", "application/json")
         req.add_header("Accept", "application/json, text/event-stream")
-        reader_key = self.local_key or os.environ.get("CUBASE_MCP_KEY")
+        reader_key = (self.local_key or os.environ.get("NUENDO_MCP_KEY")
+                      or os.environ.get("CUBASE_MCP_KEY"))
         if reader_key:
+            req.add_header("X-Nuendo-MCP-Key", reader_key)
+            # Keep the old header during the Reader binary transition.
             req.add_header("X-Cubase-MCP-Key", reader_key)
         if self.sid:
             req.add_header("Mcp-Session-Id", self.sid)
@@ -519,7 +528,10 @@ def main() -> None:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         raise SystemExit("Another unified MCP owns the MIDI bridge. Disconnect that client first.")
-    READER.local_key = local_key(directory.parent / 'cubase-mcp' / 'access.json',ACCESS,READER_URL)
+    app_support = Path.home() / "Library" / "Application Support"
+    READER.local_key = local_key(
+        app_support / "Nuendo MCP Reader" / "access.json", ACCESS, READER_URL,
+        legacy_path=app_support / "cubase-mcp" / "access.json")
     log.info("starting Nuendo Unified MCP access=%s reader=%s", ACCESS, READER_URL)
     mcp.run()
 
