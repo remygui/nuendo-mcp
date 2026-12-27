@@ -15,6 +15,50 @@ complete diff against upstream 1.0.2 is
 [`patches/nuendo13-reader.patch`](patches/nuendo13-reader.patch). Apply it inside an unpacked
 upstream 1.0.2 source tree with `patch -p1`.
 
+### Build prerequisites
+
+Upstream declares `third_party/vst3sdk` as a git submodule
+(`https://github.com/steinbergmedia/vst3sdk.git`), and `CMakeLists.txt` calls
+`add_subdirectory(third_party/vst3sdk)`. GitHub source tarballs do not carry submodule contents, so an
+unfetched submodule leaves an empty directory and CMake stops at the configure stage.
+
+Clone, pin the version, then fetch the submodule at that tag:
+
+```bash
+git clone https://github.com/johannhartmann/cubase-mcp.git
+cd cubase-mcp
+git checkout v1.0.2
+git submodule update --init --recursive
+```
+
+If you started from a tarball, turn the unpacked tree into a repository and fetch the submodule:
+
+```bash
+cd cubase-mcp-1.0.2
+git init
+git remote add origin https://github.com/johannhartmann/cubase-mcp.git
+git fetch --depth 1 origin v1.0.2
+git submodule update --init --recursive
+```
+
+Skipping this leaves `third_party/vst3sdk` empty and CMake fails at the configure stage. The patch itself
+is unaffected: `.agents/skills/**` is an ordinary upstream directory and ships inside the tarball, so all
+53 files in the patch apply normally.
+
+Toolchain: macOS with Xcode command line tools and CMake. The reference build used the Unix Makefiles
+generator, `CMAKE_BUILD_TYPE=Release`, a 15.0 deployment target and universal binaries.
+
+Apply the patch and build:
+
+```bash
+patch -p1 < /path/to/nuendo13-reader.patch
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j"$(sysctl -n hw.ncpu)"
+```
+
+Products land in `build/VST3/Release/` and `build/bin/Release/`. `SMTG_ADD_VST3_UTILITIES` is on in the
+reference build, which is what produces `build/bin/Release/moduleinfotool` used for verification below.
+
 ### Modified files
 
 Every file below was changed for this derivative work. Modified files carry a change notice in their
@@ -51,6 +95,41 @@ header or at the changed site.
 
 The plug-in binary is **not** distributed in this repository. Build it from upstream 1.0.2 plus the
 patch above.
+
+### Packaging the bundle
+
+The CMake target still emits the upstream bundle name, so the build output is
+`build/VST3/Release/CubaseMCP.vst3` with `CFBundleExecutable = CubaseMCP`. Nuendo identifies the plug-in
+by its class ID rather than by these strings, which is why the bundle has to be renamed to the canonical
+identity before installation. Five steps, in this order:
+
+```bash
+cd build/VST3/Release
+mv CubaseMCP.vst3 NuendoMCPReader.vst3
+mv NuendoMCPReader.vst3/Contents/MacOS/CubaseMCP \
+   NuendoMCPReader.vst3/Contents/MacOS/NuendoMCPReader
+/usr/libexec/PlistBuddy -c "Set :CFBundleExecutable NuendoMCPReader" \
+   NuendoMCPReader.vst3/Contents/Info.plist
+rm -rf NuendoMCPReader.vst3/Contents/_CodeSignature
+codesign --force --sign - NuendoMCPReader.vst3
+codesign --verify --deep --strict NuendoMCPReader.vst3
+```
+
+Removing `_CodeSignature` is mandatory. A new executable placed inside a bundle that still carries the
+upstream signature is rejected by the loader. Ad-hoc signing (`--sign -`) is sufficient for local use; it
+is not notarised and is not a basis for redistributing a binary.
+
+Install by copying the bundle to `~/Library/Audio/Plug-Ins/VST3/`, then let Nuendo rescan plug-ins.
+Verify against the loader rather than with string searches:
+
+```bash
+build/bin/Release/moduleinfotool -create -version 1.0.2 \
+  -path ~/Library/Audio/Plug-Ins/VST3/NuendoMCPReader.vst3 -output /tmp/reader.json
+grep -E '"Vendor"|"CID"|"Name"' /tmp/reader.json
+```
+
+Expect `Vendor = KY audio`, `Name = Nuendo MCP Reader` and CID `48B8B8A07FBF43C3AD19792413ABC909`. The
+tool writes trailing commas, so a strict JSON parser rejects its output; read it with `grep`.
 
 ### Canonical Reader identity
 

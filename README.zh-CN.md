@@ -106,16 +106,20 @@
 
 ## 快速开始
 
-1. 安装并启用 NeoCP 的 MIDI Remote 集成。按 [UPSTREAM.md](UPSTREAM.md) 构建并安装一次 Reader VST3；Nuendo
-   插件列表中应显示为厂家 **KY audio** 下的 **`Nuendo MCP Reader`**。
-2. Nuendo 已退出时，双击 `启动Nuendo-Reader.command`，然后在 Nuendo 里新建或打开工程。启动脚本也接受已有工程的绝对 `.npr` 路径作为唯一参数。
-3. 在当前工程的 Stereo Out 找一个空插槽，搜索 **Nuendo MCP Reader** 并启用。工程或模板已带 Reader 时，沿用现有实例。保存工程后，下次打开会恢复该插槽。
-4. 由本地 MCP 客户端通过 `run.command` 启动统一服务。客户端已经连接时，沿用当前连接。配置示例见 [Agent 接入说明](Agent接入.md)。
-5. 请助手调用 `unified_status`，确认两个后端均为 `connected: true`，并核对 Reader 返回的工程名。再用 `get_inserts(track="Stereo Out")` 读回插件名称与槽位。
+从零开始装机、工具链、子模块、打包、首次插入与故障排查的完整步骤，见 [上手教程](上手教程.md)。
+
+1. 安装并启用 NeoCP 的 MIDI Remote 集成：先装 NeoCP 运行时，再到 Nuendo 的 **MIDI Remote Manager** 导入并启用它对应的控制器脚本。这一步没做完时，NeoCP 通路的工具会全部失败，而 Reader 仍然正常应答，现象看起来像“部分可用”。
+2. 按 [UPSTREAM.md](UPSTREAM.md) 构建并安装一次 Reader VST3。**先拉上游子模块 `third_party/vst3sdk`**，否则 CMake 无法 configure。完成后 Nuendo 插件列表中应显示为厂家 **KY audio** 下的 **`Nuendo MCP Reader`**。
+3. Nuendo 已退出时，双击 `启动Nuendo-Reader.command`，然后在 Nuendo 里新建或打开工程。启动脚本也接受已有工程的绝对 `.npr` 路径作为唯一参数。
+4. 在当前工程的 Stereo Out 找一个空插槽，搜索 **Nuendo MCP Reader** 并启用。工程或模板已带 Reader 时，沿用现有实例。保存工程后，下次打开会恢复该插槽。
+5. 由本地 MCP 客户端通过 `run.command` 启动统一服务。客户端已经连接时，沿用当前连接。配置示例见 [Agent 接入说明](Agent接入.md)。
+6. 请助手调用 `unified_status`，确认两个后端均为 `connected: true`，并核对 Reader 返回的工程名。再用 `get_inserts(track="Stereo Out")` 读回插件名称与槽位。
+
+第 3、4 步无法交给 AI Agent：启动脚本在 Nuendo 运行时拒绝执行，而首个 Reader 实例必须手工插入——Reader 的全部工具都由插件自身提供，插件没进工程之前没有可用工具。
 
 **同一次会话里换工程**时，直接在 Nuendo 里新建或打开目标工程，检查该工程的 Reader 插槽，再请助手核对工程名。启动脚本每次启动 Nuendo 只运行一次。
 
-如果 NeoCP 已连接而 Reader 报 `Connection refused`，先检查当前工程的 Reader 插槽。如果本次是从 Dock 或 Finder 普通启动的，请保存工程、退出 Nuendo，再从第 2 步启动。
+如果 NeoCP 已连接而 Reader 报 `Connection refused`，先检查当前工程的 Reader 插槽。如果本次是从 Dock 或 Finder 普通启动的，请保存工程、退出 Nuendo，再从第 3 步启动。
 
 ## 安全与已知限制
 
