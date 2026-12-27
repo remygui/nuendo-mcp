@@ -167,6 +167,9 @@ Expected:
 The CID must match exactly. An unchanged CID is the only reason existing project instances keep resolving;
 if you edited the factory definition yourself, confirm you did not change the CID along with it.
 
+`Name` shows up twice in that output: the first `NuendoMCPReader` is the bundle name, the later
+`Nuendo MCP Reader` is the class name. Both are correct.
+
 `moduleinfotool` writes trailing commas, so `json.load` rejects its output. Read it with `grep`.
 
 ---
