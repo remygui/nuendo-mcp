@@ -26,12 +26,12 @@ Nuendo 插件列表搜索 **`Nuendo MCP Reader`**。Nuendo 插件显示名和 Re
 
 ### 新工程与日常启动顺序
 
-1. 先退出 Nuendo（如有未保存内容先保存），运行同目录的 `启动Nuendo-Reader.command`。它会带上 Reader 初始化需要的环境变量并启动 Nuendo；Nuendo 已运行时脚本会拒绝启动第二个实例。打开已有工程时，可把工程的绝对 `.npr` 路径作为唯一参数传入。新工程则启动后在 Nuendo 里新建。
-2. 确认工程的 Stereo Out 上有且只有一个启用的 **Nuendo MCP Reader**。已有就保留，不要重复插入；没有再插入一个。
-3. 启动 MCP 客户端的 `run.command`（stdio 服务）。不要把 Reader 的 7728 端口填到客户端配置里，客户端连接的是 `run.command`。
-4. 先调用 `unified_status`，确认 NeoCP 与 Reader 都已连接；再用 `project_summary` 确认工程身份，用 `get_inserts` 检查 Stereo Out 插槽。
+1. Nuendo 已退出时，用 `启动Nuendo-Reader.command` 启动，再新建或打开工程。同一次 Nuendo 会话里切换工程，直接打开目标工程即可。
+2. 确认目标工程已启用 **Nuendo MCP Reader**。通常插在 Stereo Out 的空槽。已有实例可直接沿用。
+3. 客户端通过 `run.command` 接入单个 stdio 服务。换工程时沿用现有 MCP 连接。
+4. 调用 `unified_status`，核对两个后端的连接状态和 `backends.reader.project.name`。调用 `get_inserts(track="Stereo Out")` 核对插槽。
 
-以后每次开新工程都按以上顺序检查。Reader 显示断开时，先核对 Nuendo 是否由启动脚本启动、Stereo Out 是否有单个启用的 Reader；不要在 Nuendo 已打开时重复运行启动脚本。
+若 Reader 报 `Connection refused`，先检查目标工程的插槽。若 Nuendo 是普通启动的，请用户保存并退出，再用启动脚本打开工程。
 
 只读分页用 `reader_mixer_page`，后续请求传入首页 layout 作为 expected_layout。不要使用 bank。
 

@@ -96,10 +96,9 @@ MCP-compatible local agent
 owns the NeoCP instance in-process; keep one service instance so Nuendo and the client share the same virtual
 MIDI ports.
 
-**Reader route.** Inserted in the open project and reached over streamable HTTP on `127.0.0.1:7728`. It exposes
-host-context project data and the operations that need in-host access. It is commonly placed on Stereo Out,
-but the only requirement is that the plug-in is loaded in the open project. Port `7728` is an internal backend
-connection: MCP clients connect to `run.command`, not to that port.
+**Reader route.** The launcher sets up the Reader environment in Nuendo. Once the project loads the plug-in,
+the unified service can read project data over HTTP on `127.0.0.1:7728`. Stereo Out is the usual insert
+location. MCP clients connect to the unified service through `run.command`.
 
 Some operations need a NeoCP write followed by a Reader read-back; the server coordinates the two steps and
 applies the access policy.
@@ -121,21 +120,20 @@ installed and rescanned by Nuendo.
 
 1. Install and enable the NeoCP MIDI Remote integration. Build and install the Reader VST3 once, as described
    in [UPSTREAM.md](UPSTREAM.md); Nuendo must list it as **`Nuendo MCP Reader`** under vendor **KY audio**.
-2. Launch Nuendo with the Reader startup environment by running `启动Nuendo-Reader.command`. Nuendo must be
-   closed first: the command refuses to start a second instance. To open an existing project, pass its absolute
-   `.npr` path as the command's only argument. For a new project, launch Nuendo first, then create the project
-   from Nuendo's menu.
-3. In the project, make sure **one enabled `Nuendo MCP Reader` instance** is loaded. Stereo Out is the usual
-   location. If the project already contains it, keep that instance; otherwise insert it there. Do not add a
-   second Reader instance.
-4. Start the local MCP client with `run.command` as its `stdio` server. Configure its interpreter and access
-   mode as described in [Agent接入.md](Agent接入.md). This is a separate command from the Nuendo launcher.
-5. Call `unified_status`. Confirm both NeoCP and Reader report connected, then call `project_summary` and
-   `get_inserts` for `Stereo Out` before making changes.
+2. With Nuendo closed, double-click `启动Nuendo-Reader.command`, then create or open a project in Nuendo.
+   The launcher also accepts an existing project's absolute `.npr` path as its only argument.
+3. On Stereo Out, pick a free insert slot, search for **Nuendo MCP Reader** and enable it. If the project
+   or template already contains the Reader, use that instance. Saving the project preserves the insert.
+4. Configure the local MCP client to launch `run.command` as its stdio server. Reuse the current connection
+   if the client is already connected. See the [client setup guide](Agent接入.md).
+5. Ask the assistant to call `unified_status`, confirm both backends report `connected: true`, and check
+   the project name reported by the Reader. Read back the plug-in and slot with `get_inserts(track="Stereo Out")`.
 
-For each new project, repeat steps 2–5. If Reader is disconnected, first confirm Nuendo was launched with the
-Reader command and the project has one enabled Reader insert on Stereo Out. Do not launch the command while
-Nuendo is already open.
+**Switching projects in the same Nuendo session:** Create or open the target project in Nuendo, check its
+Reader insert and verify the active project name. Run the launcher once per Nuendo session.
+
+If NeoCP connects but the Reader reports `Connection refused`, check the project's Reader insert. If you
+started Nuendo normally from the Dock or Finder, save the project, quit Nuendo and resume at step 2.
 
 ## Safety and known limits
 

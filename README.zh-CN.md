@@ -88,9 +88,8 @@
 **NeoCP 通道。** 通过 Nuendo 的 MIDI Remote 集成和 CoreMIDI 连接。统一服务在进程内启动并持有 NeoCP 实例；
 请保持只有一个服务实例，这样 Nuendo 和客户端用的是同一对虚拟 MIDI 端口。
 
-**Reader 通道。** 插件插在打开的工程里，通过 `127.0.0.1:7728` 的 streamable HTTP 访问，提供宿主上下文里的
-工程数据和需要"在宿主内部"才能做的操作。它通常挂在 Stereo Out 上，但唯一的要求是插件已加载在当前打开的
-工程里。`7728` 是内部后端端口：MCP 客户端应当连接 `run.command`，而不是直接连这个端口。
+**Reader 通道。** 启动脚本为 Nuendo 设置 Reader 的启动环境。当前工程加载 Reader 插件后，统一服务通过
+`127.0.0.1:7728` 读取工程数据。插件通常放在 Stereo Out。MCP 客户端通过 `run.command` 接入统一服务。
 
 部分操作需要"先由 NeoCP 写入，再由 Reader 读回验证"，统一服务负责编排这两步并套用访问策略。
 
@@ -109,18 +108,14 @@
 
 1. 安装并启用 NeoCP 的 MIDI Remote 集成。按 [UPSTREAM.md](UPSTREAM.md) 构建并安装一次 Reader VST3；Nuendo
    插件列表中应显示为厂家 **KY audio** 下的 **`Nuendo MCP Reader`**。
-2. 先运行 `启动Nuendo-Reader.command`，用它启动 Nuendo 并带上 Reader 所需的环境变量。Nuendo 必须先退出，
-   这个命令会阻止启动第二个实例。打开已有工程时，可把工程的绝对 `.npr` 路径作为唯一参数传给命令。
-   新工程则先用命令启动 Nuendo，再从 Nuendo 菜单新建工程。
-3. 打开工程后，确认有且只有一个已启用的 **`Nuendo MCP Reader`** 实例。通常放在 Stereo Out；工程里已有时
-   保留现有实例，没有时再插入。不要重复插入。
-4. 再用 `run.command` 启动本地 MCP 客户端的 `stdio` 服务。它和启动 Nuendo 的命令是两个不同入口；解释器
-   与访问模式设置见 [Agent接入.md](Agent接入.md)。
-5. 调用 `unified_status`，确认 NeoCP 和 Reader 都显示已连接；随后用 `project_summary` 和
-   `get_inserts(track="Stereo Out")` 核对工程身份与输出插槽，再开始操作。
+2. Nuendo 已退出时，双击 `启动Nuendo-Reader.command`，然后在 Nuendo 里新建或打开工程。启动脚本也接受已有工程的绝对 `.npr` 路径作为唯一参数。
+3. 在当前工程的 Stereo Out 找一个空插槽，搜索 **Nuendo MCP Reader** 并启用。工程或模板已带 Reader 时，沿用现有实例。保存工程后，下次打开会恢复该插槽。
+4. 由本地 MCP 客户端通过 `run.command` 启动统一服务。客户端已经连接时，沿用当前连接。配置示例见 [Agent 接入说明](Agent接入.md)。
+5. 请助手调用 `unified_status`，确认两个后端均为 `connected: true`，并核对 Reader 返回的工程名。再用 `get_inserts(track="Stereo Out")` 读回插件名称与槽位。
 
-每开一个新工程，都按第 2–5 步检查。Reader 断开时，先确认 Nuendo 是用启动命令打开、工程的 Stereo Out 上
-只有一个启用的 Reader 插件。Nuendo 已经打开时不要再次运行启动命令。
+**同一次会话里换工程**时，直接在 Nuendo 里新建或打开目标工程，检查该工程的 Reader 插槽，再请助手核对工程名。启动脚本每次启动 Nuendo 只运行一次。
+
+如果 NeoCP 已连接而 Reader 报 `Connection refused`，先检查当前工程的 Reader 插槽。如果本次是从 Dock 或 Finder 普通启动的，请保存工程、退出 Nuendo，再从第 2 步启动。
 
 ## 安全与已知限制
 
