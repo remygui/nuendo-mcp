@@ -119,10 +119,14 @@ Removing `_CodeSignature` is mandatory. A new executable placed inside a bundle 
 upstream signature is rejected by the loader. Ad-hoc signing (`--sign -`) is sufficient for local use; it
 is not notarised and is not a basis for redistributing a binary.
 
-Install by copying the bundle to `~/Library/Audio/Plug-Ins/VST3/`, then let Nuendo rescan plug-ins.
-Verify against the loader rather than with string searches:
+Install by copying the bundle to `~/Library/Audio/Plug-Ins/VST3/`, removing any previous bundle first so
+`cp -R` does not nest the new one inside it, then let Nuendo rescan plug-ins. Verify against the loader
+rather than with string searches, from the source root:
 
 ```bash
+rm -rf ~/Library/Audio/Plug-Ins/VST3/NuendoMCPReader.vst3
+cp -R NuendoMCPReader.vst3 ~/Library/Audio/Plug-Ins/VST3/
+cd ../../..          # from build/VST3/Release back to the source root
 build/bin/Release/moduleinfotool -create -version 1.0.2 \
   -path ~/Library/Audio/Plug-Ins/VST3/NuendoMCPReader.vst3 -output /tmp/reader.json
 grep -E '"Vendor"|"CID"|"Name"' /tmp/reader.json

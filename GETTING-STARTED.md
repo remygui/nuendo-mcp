@@ -140,14 +140,17 @@ distributing a binary.
 ## 6. Install and verify
 
 ```bash
+# Remove an existing bundle first, or cp -R nests it into VST3/NuendoMCPReader.vst3/NuendoMCPReader.vst3
+rm -rf ~/Library/Audio/Plug-Ins/VST3/NuendoMCPReader.vst3
 cp -R NuendoMCPReader.vst3 ~/Library/Audio/Plug-Ins/VST3/
 ```
 
 Start Nuendo and let it rescan plug-ins, or rescan manually in the plug-in manager.
 
-**Verify against the loader, not with string searches:**
+**Verify against the loader, not with string searches.** Run this from the source root:
 
 ```bash
+cd ../../..          # from build/VST3/Release back to the source root
 build/bin/Release/moduleinfotool -create -version 1.0.2 \
   -path ~/Library/Audio/Plug-Ins/VST3/NuendoMCPReader.vst3 -output /tmp/reader.json
 grep -E '"Vendor"|"CID"|"Name"' /tmp/reader.json
@@ -253,27 +256,49 @@ writes.
 
 ## 12. Permissions and keys
 
+There are **two independent gates**, and their levels can differ. This is the most common source of
+confusion:
+
+| Gate | Read from | Effective value |
+|---|---|---|
+| Unified layer | `NUENDO_UNIFIED_ACCESS` in `server.py` | `observe` when `server.py` runs directly; `assist` when launched through `run.command` |
+| Reader side | the plug-in's `access.json` and `NUENDO_MCP_ACCESS` | `observe` as set by the launcher; `full` when both are absent |
+
+The classic symptom: the unified layer allows a write tool, and the Reader side refuses it anyway, because
+the two gates sit at different levels. Check both when diagnosing.
+
 The permission file lives at:
 
 ```
 ~/Library/Application Support/Nuendo MCP Reader/access.json
 ```
 
-It holds three keys: `default` (default level), `clients` (level per client name) and `keys` (secret per
-client name). The plug-in creates it on first run and stores a random secret inside.
+**You write this file yourself. No tool generates it.** The upstream comment is explicit: "The user sets them
+in …access.json; no tool writes that file." Do not wait for it to appear. Fields:
+
+- `default` — level for clients without their own entry
+- `clients` — level per client name
+- `keys` — secret per client name, used to obtain a level **above** the default
+- `paused` — stop all writes; `allow` — extra consent under `assist` for `run_command`, `record`, `discard`, `save`
+
+Behaviour, verified against the source:
+
+- With **no file**, the default level is `full`, which is upstream's default. The launcher pins
+  `NUENDO_MCP_ACCESS=observe` to hold the fallback at read-only, which is exactly why that line matters.
+- If the file exists but is **malformed JSON**, the level drops to `observe` rather than opening up.
+- A client naming itself can only **lower** its level. Raising it requires the key the file holds for that
+  name — otherwise any client could call itself `claude-code` and inherit its rights.
+- At `observe`, every non-read-only tool is refused.
 
 **Treat that file as a local credential. Do not commit it, paste it into a conversation or share it.**
 
-The old path `~/Library/Application Support/cubase-mcp/access.json` is still read as a transition fallback.
-`migrate_access_config.py` performs the migration: it keeps the original, refuses to overwrite an existing
-destination, rolls back on failure and never prints the secret.
+The old path `~/Library/Application Support/cubase-mcp/access.json` is read as a transition fallback when
+the new path does not exist. `migrate_access_config.py` performs the migration: it keeps the original,
+refuses to overwrite an existing destination, rolls back on failure and never prints the secret.
 
-Worth knowing:
-
-- The unified server reads and sends the key only when access is `assist` or `full` **and** the target is
-  exactly `http://127.0.0.1:7728/mcp`.
-- With access at `observe`, every non-read-only tool is refused.
-- The Reader accepts both `X-Nuendo-MCP-Key` and the legacy `X-Cubase-MCP-Key`.
+Key transmission: the unified server reads and sends the key only when access is `assist` or `full`
+**and** the target is exactly `http://127.0.0.1:7728/mcp`. The Reader accepts both `X-Nuendo-MCP-Key` and
+the legacy `X-Cubase-MCP-Key`.
 
 ---
 
@@ -306,10 +331,11 @@ Also: physical MIDI bank paging is disabled. Use `reader_mixer_page` for project
 | Two clients connected, behaviour is scrambled | Two unified service instances | Keep one, disconnect the rest |
 | Project name becomes `-02` after saving | Nuendo's version-save behaviour | Expected; see section 13 |
 
-The unit tests need no host and can isolate Python-side problems:
+The unit tests need no host and can isolate Python-side problems. They import the `mcp` package, so an
+interpreter without it fails at import rather than reporting a real defect:
 
 ```bash
-python -B -m unittest discover -s . -p 'test_*.py'    # 36 tests
+~/.local/share/uv/tools/neocp/bin/python -B -m unittest discover -s . -p 'test_*.py'    # 36 tests
 ```
 
 ---

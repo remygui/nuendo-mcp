@@ -149,7 +149,9 @@ started Nuendo normally from the Dock or Finder, save the project, quit Nuendo a
 
 - Use one unified service instance at a time. Separate NeoCP processes create separate virtual MIDI port pairs.
 - Start with observe/read-only access. Writes are governed by `NUENDO_UNIFIED_ACCESS` and the Reader's local
-  authorization policy. Never put credentials in this repository or a shared agent configuration.
+  authorization policy. The two gates are independent and can sit at different levels; section 12 of
+  [GETTING-STARTED.md](GETTING-STARTED.md) lists the effective default for each. Never put credentials in this
+  repository or a shared agent configuration.
 - Confirm the active project and target objects before writing, then read the changed values back. A failed
   batch can leave earlier items applied; inspect its per-item results before retrying.
 - Physical MIDI bank paging is disabled. Use `reader_mixer_page` for project-wide reads and `reader_mix_batch`
@@ -169,11 +171,13 @@ local MCP `stdio` entry point. Reader source changes are supplied as a patch aga
 source — the compiled VST3 and local credentials are intentionally not part of this repository.
 
 ```bash
-python -B -m unittest discover -s . -p 'test_*.py'   # 36 tests, no host required
+# The suite imports the mcp SDK, so use an interpreter that has it. The NeoCP tool venv qualifies:
+~/.local/share/uv/tools/neocp/bin/python -B -m unittest discover -s . -p 'test_*.py'   # 36 tests
 ```
 
-Tests use mocked backends plus recorded local samples. Test data and historical builds stay outside this
-repository.
+Tests use mocked backends plus recorded local samples, so no Nuendo host is required. A bare `python3`
+without the `mcp` package fails at import rather than reporting a real defect. Test data and historical
+builds stay outside this repository.
 
 ## Acknowledgements
 

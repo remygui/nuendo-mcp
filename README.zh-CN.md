@@ -125,6 +125,7 @@
 
 - **同时只运行一个统一服务实例。** 多个 NeoCP 进程会各自创建一对虚拟 MIDI 端口，导致收发错位。
 - **从 observe（只读）开始。** 写入权限由 `NUENDO_UNIFIED_ACCESS` 和 Reader 的本机授权策略共同决定。
+  两道闸相互独立、档位可能不同，各自的默认值见 [上手教程](上手教程.md) 第 12 节。
   不要把密钥放进仓库或共享的助手配置里。
 - **写前确认对象，写后读回。** 失败批次可能已经应用了前面的若干项，重试前先看逐项结果。
 - **物理 bank 翻页已禁用。** 全工程读取用 `reader_mixer_page`，跨页写入在获得授权后用 `reader_mix_batch`。
@@ -141,10 +142,12 @@
 Reader 的源码改动以补丁形式提供（针对文档中注明的上游源码），编译产物与本地凭据有意不放进仓库。
 
 ```bash
-python -B -m unittest discover -s . -p 'test_*.py'   # 36 项测试，无需宿主
+# 测试依赖 mcp SDK，需用装了它的解释器。NeoCP 的 tool 虚拟环境即可：
+~/.local/share/uv/tools/neocp/bin/python -B -m unittest discover -s . -p 'test_*.py'   # 36 项测试
 ```
 
-测试使用模拟后端加本机录制的样本。测试数据与历史构建保留在仓库之外。
+测试使用模拟后端加本机录制的样本，不需要 Nuendo 宿主。用未装 `mcp` 包的 `python3` 跑会在 import
+阶段报错，容易被误判为代码缺陷。测试数据与历史构建保留在仓库之外。
 
 ## 致谢
 
