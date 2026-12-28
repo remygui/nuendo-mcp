@@ -1,10 +1,15 @@
 # nuendo-mcp
 
-[English](README.md) · **简体中文** · [宣传页](https://remygui.github.io/nuendo-mcp/)
+[English](README.md) · **简体中文**
 
 **让 AI 助手看见并操作你正开着的 Nuendo 工程。**
 
-> **84 秒宣传片（中文 / English）：**[在宣传页观看](https://remygui.github.io/nuendo-mcp/#film)
+## 宣传片
+
+<a href="videos/Nuendo-MCP-Launch-zh-CN.mp4"><img src="videos/poster-zh-CN.jpg" width="480" alt="宣传片 — 简体中文"></a>
+<a href="videos/Nuendo-MCP-Launch-en.mp4"><img src="videos/poster-en.jpg" width="480" alt="Launch film — English"></a>
+
+- [简体中文 — 84 秒，1080p](videos/Nuendo-MCP-Launch-zh-CN.mp4) · [English — 84 s, 1080p](videos/Nuendo-MCP-Launch-en.mp4)
 
 你继续在 Nuendo 里干活，助手去问 Nuendo 现在到底是什么状态——有哪些轨道、鼓组总线上挂了什么、推子在什么位置、哪几个插件被旁通了——在你允许的前提下，它还能直接改这些值，你当场听效果。不靠截屏识别，也不用手动导出：一条本地 MCP 连接同时带着"MIDI Remote 控制"和"VST3 深度读取"两条通道。
 

@@ -1,10 +1,15 @@
 # nuendo-mcp
 
-**English** · [简体中文](README.zh-CN.md) · [Promo page](https://remygui.github.io/nuendo-mcp/)
+**English** · [简体中文](README.zh-CN.md)
 
 **Let an AI assistant see and operate the Nuendo project you have open.**
 
-> **84-second film (English / 简体中文):** [Watch on the promo page](https://remygui.github.io/nuendo-mcp/#film)
+## Launch film
+
+<a href="videos/Nuendo-MCP-Launch-en.mp4"><img src="videos/poster-en.jpg" width="480" alt="Launch film — English"></a>
+<a href="videos/Nuendo-MCP-Launch-zh-CN.mp4"><img src="videos/poster-zh-CN.jpg" width="480" alt="宣传片 — 简体中文"></a>
+
+- [English — 84 s, 1080p](videos/Nuendo-MCP-Launch-en.mp4) · [简体中文 — 84 秒，1080p](videos/Nuendo-MCP-Launch-zh-CN.mp4)
 
 You keep working in Nuendo. Your assistant asks Nuendo what is actually there — which tracks exist, what is
 on the drum bus, where the fader sits, which inserts are bypassed — and, if you allow it, changes those
