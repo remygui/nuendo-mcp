@@ -1,4 +1,4 @@
-# nuendo-mcp
+# Nuendo MCP v1.7.0 — Real-time Audio Monitoring & Reliable DAW Control
 
 **English** · [简体中文](README.zh-CN.md)
 
