@@ -12,3 +12,6 @@ Reader 插件的源代码来自 Apache-2.0 的 cubase-mcp，允许再分发修�
 `README.md` 自行构建。
 
 NeoCP 以 MIT 许可作为未修改的运行时依赖使用，其版权声明写在 `NOTICE` 中。
+
+BlackHole（虚拟声卡）由用户单独安装，本仓库不分发其二进制。其源码为 GNU GPL v3.0；官方编译版与安装包
+版权归 Existential Audio Inc. 所有，名称与标识为其商标。完整声明见 `NOTICE`。

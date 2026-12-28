@@ -1,8 +1,16 @@
 # Nuendo_MCP 接入
 
-Nuendo_MCP 把两条 Nuendo 通路接到一个本地 MCP `stdio` 服务：NeoCP 通过 MIDI Remote/CoreMIDI 处理 MIDI Remote API 能力；Nuendo 内的 Reader VST3 提供工程读取和 Reader 后端操作。客户端连接 `run.command`，统一层按 `routes.json` 把调用交给对应后端。当前路由版本是 1.6.5。
+Nuendo_MCP 把两条 Nuendo 通路接到一个本地 MCP `stdio` 服务：NeoCP 通过 MIDI Remote/CoreMIDI 处理 MIDI Remote API 能力；Nuendo 内的 Reader VST3 提供工程读取和 Reader 后端操作。客户端连接 `run.command`，统一层按 `routes.json` 把调用交给对应后端。当前路由版本是 1.7.0。
 
 Nuendo 插件列表搜索 **`Nuendo MCP Reader`**。Nuendo 插件显示名和 Reader 探针识别名统一使用这个名称。目标环境是本机 macOS、Nuendo 13、NeoCP 1.3.4 与现有 MCP Python SDK。Agent 须能在这台 Mac 上启动本地 stdio 子进程；纯云端或只支持 HTTP 的客户端没有直接通道。不要把 Reader 的 7728 当统一服务地址。
+
+## 1.7.0 日常工作顺序
+
+1. 先调用 `unified_status(expected_name="用户指定的完整工程名")`，校验版本、工程 ID、MIDI、走带、Reader 权限和 `session.issues`。未提供工程名时先只读确认。不要用副本状态代替原工程。
+2. 如果会话根本没有此工具，运行 `./run.command --doctor`。已有 owner 时让客户端重新发现工具，避免重复启动。若 Reader 离线，先确认 Stereo Out 插件和 `./reader-login.command status`，勿直接关闭未保存工程。
+3. 回听使用 `audition_section`，参见 [中文示例](README.zh-CN.md)。不以系统默认输入或桌面截听代替工程回环。只有收到可播放的音频内容并实际听过，才报告听感。客户端不支持音频时只能报告测量值。
+4. 旧版可指定 `listen_to_cubase(device="BlackHole 2ch", start_bar=..., bars=...)`。先核对走带和工程，记下原始光标。检查返回的声道、峰值和本地 saved_wav，结束后确认停止并恢复光标。该工具会写出本地音频。
+5. 服务更新后需在安全节点由原客户端重新加载一次，核对 routes_version。不要在播放、写入或项目未保护时强行重启。
 
 ## 交给另一位 Agent
 
@@ -26,12 +34,12 @@ Nuendo 插件列表搜索 **`Nuendo MCP Reader`**。Nuendo 插件显示名和 Re
 
 ### 新工程与日常启动顺序
 
-1. Nuendo 已退出时，用 `启动Nuendo-Reader.command` 启动，再新建或打开工程。同一次 Nuendo 会话里切换工程，直接打开目标工程即可。
+1. 安装登录项（`./reader-login.command install`）后，直接从 Dock 或 Finder 打开工程，**无需任何启动命令**。仅在未安装登录项时，才需在 Nuendo 已退出的情况下用 `启动Nuendo-Reader.command` 启动。同一次 Nuendo 会话里切换工程，直接打开目标工程即可。
 2. 确认目标工程已启用 **Nuendo MCP Reader**。通常插在 Stereo Out 的空槽。已有实例可直接沿用。
 3. 客户端通过 `run.command` 接入单个 stdio 服务。换工程时沿用现有 MCP 连接。
 4. 调用 `unified_status`，核对两个后端的连接状态和 `backends.reader.project.name`。调用 `get_inserts(track="Stereo Out")` 核对插槽。
 
-若 Reader 报 `Connection refused`，先检查目标工程的插槽。若 Nuendo 是普通启动的，请用户保存并退出，再用启动脚本打开工程。
+若 Reader 报 `Connection refused`，先检查目标工程的插槽。再检查 `./reader-login.command status`。普通启动且登录项有效时无需重复执行启动脚本。
 
 只读分页用 `reader_mixer_page`，后续请求传入首页 layout 作为 expected_layout。不要使用 bank。
 
@@ -58,3 +66,5 @@ NeoCP 仍负责插件写入，Reader 仍负责参数校验。批量插件不跨 
 插件和混音器批量回执中，server_ms 是统一服务内部耗时。timing 记录各后端方法的累计次数 count 与耗时 ms。other_ms 包含本地检查、稳定等待和回读重试间隔。客户端观测的总耗时减去 server_ms 是服务外差额，其中包括调度、排队与传输。以上均不能用于判断声卡监听延迟。
 
 建议先从已实测的 3 至 4 项一批开始。5 至 8 项需要新版实机验证。长批次内保持串行，紧急需要立刻停止播放时可用 Nuendo 本机停止键。
+
+1.7.0 可用 `monitor_status` 检查心跳、输出设备、电平和缓冲异常。回听时核对 monitor.advanced 和 recent_input_and_submission。监听服务可选，故障时不要重启 NeoCP。

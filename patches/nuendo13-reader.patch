@@ -16220,7 +16220,7 @@ diff -ruN a/source/project_api.cpp b/source/project_api.cpp
  	a.owner = owner;
  	a.tag = tag;
  	a.lane = laneFor (lanesOf (a.automation), owner, tag);
-@@ -8522,6 +8555,108 @@
+@@ -8522,6 +8555,98 @@
  	});
  }
  
@@ -16235,17 +16235,7 @@ diff -ruN a/source/project_api.cpp b/source/project_api.cpp
 +        } catch (const std::runtime_error&) {
 +            // This Nuendo build does not expose a verified name method.
 +        }
-+#ifndef _WIN32
-+        if (name.empty ()) {
-+            auto windows = MacUI::windows ();
-+            if (std::count_if (windows.begin (), windows.end (), [] (const auto& window) {
-+                return window.visible && window.title == "Nuendo 工程 - 归舟 ai 副本";
-+            }) == 1) {
-+                name = "归舟 ai 副本";
-+                identitySource = "nuendo_window_title";
-+            }
-+        }
-+#endif
++        if (name.empty ()) identitySource = "unavailable";
 +        json result = {{"name",name},{"open",true},{"identity_source",identitySource}};
 +#ifndef _WIN32
 +        json wins = json::array ();
@@ -16329,7 +16319,7 @@ diff -ruN a/source/project_api.cpp b/source/project_api.cpp
  json projectBrief ()
  {
  	json r = run ([&] {
-@@ -8547,7 +8682,7 @@
+@@ -8547,7 +8672,7 @@
  	});
  }
  
@@ -16338,7 +16328,7 @@ diff -ruN a/source/project_api.cpp b/source/project_api.cpp
   *  audio events (position, length, mute, name), notes (pitch, position, length, velocity, channel), markers, tempo
   *  and time signatures. Equal before and after = nothing of that changed in between. */
  std::string fingerprint (const TimeMap& tm, bool stable)
-@@ -9027,7 +9162,24 @@
+@@ -9027,7 +9152,24 @@
  	Document d;
  	if (!Introspect::readSafe (Abi::dataRef ("GApplication::instance"), &d.app, sizeof (void*)) || !Abi::plausibleObject (d.app, 59))
  		throw std::runtime_error ("internal: Cubase's application object was not found");

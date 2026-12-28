@@ -46,7 +46,31 @@ class Portable(unittest.TestCase):
                 await client.initialize()
                 names={t.name for t in (await client.list_tools()).tools}
                 self.assertIn('reader_mix_batch',names)
-                self.assertEqual(len(names),199)
+                self.assertEqual(len(names),201)
+                from test_matrix import matrix
+                for key, (backend, kind) in matrix().items():
+                    args = {"copy": True} if key == "save_project" else (
+                        {"value": .5} if key == "set_plugin_parameter" else {})
+                    response = await client.call_tool(key, args)
+                    self.assertFalse(response.is_error, key)
+                    value = json.loads(response.content[0].text)
+                    if kind == "blocked":
+                        self.assertIn("error", value, key)
+                    else:
+                        self.assertEqual(value["backend"], backend, key)
+                for key, args, field in [
+                    ("reader_mixer_page", {}, "channels"),
+                    ("unified_status", {}, "session"),
+                    ("plugin_parameter_batch", dict(project_id="demo", track="demo",changes=[]), "error")
+                ]:
+                    response = await client.call_tool(key, args)
+                    self.assertFalse(response.is_error, key)
+                    self.assertIn(field, json.loads(response.content[0].text))
+                health = await client.call_tool("monitor_status", {})
+                self.assertIn("state", json.loads(health.content[0].text))
+                audio=await client.call_tool("audition_section",dict(project_id="demo",position="0:00:01.000",include_audio=True))
+                self.assertEqual([i.type for i in audio.content],["text","audio"])
+                self.assertEqual(audio.content[1].mime_type,"audio/wav")
                 result=await client.call_tool('reader_mix_batch',dict(project_id='demo',changes=[edit]))
                 self.assertTrue(json.loads(result.content[0].text)['verified'])
 
@@ -55,6 +79,11 @@ if __name__=='__main__' and '--stub' in sys.argv:
     from test_offline import load_server
     s=load_server()
     s.ACCESS='assist'
+    s._dispatch.side_effect=lambda backend,name,args:json.dumps(dict(backend=backend, name=name))
+    s.session_audio.loopback=lambda:dict(device="BlackHole 2ch",rate=48000)
     call=fake_reader()
     s.READER.call=lambda name,args:json.dumps(call(name,args))
+    s._neocp_status_with_warmup=lambda:dict(connected=True,controls=1)
+    import numpy as np
+    s.session_audio.audition=lambda *a: (dict(audio_verified=True,sample_rate=48000),np.zeros((10,2)))
     s.mcp.run()

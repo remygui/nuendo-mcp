@@ -38,6 +38,7 @@ cd cubase-mcp-1.0.2
 git init
 git remote add origin https://github.com/johannhartmann/cubase-mcp.git
 git fetch --depth 1 origin v1.0.2
+git read-tree FETCH_HEAD
 git submodule update --init --recursive
 ```
 

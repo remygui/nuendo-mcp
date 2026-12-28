@@ -4,6 +4,8 @@
 
 **Let an AI assistant see and operate the Nuendo project you have open.**
 
+[Version 1.7.0 · Upgrade notes and test scope](CHANGELOG.md)
+
 ## Launch film
 
 <a href="videos/Nuendo-MCP-Launch-en.mp4"><img src="videos/poster-en.jpg" width="480" alt="Launch film — English"></a>
@@ -66,12 +68,12 @@ routes cover in practice on Nuendo 13.
 Four tool names exist on both routes and default to NeoCP. Prefix them to choose a backend explicitly:
 `nc_<name>` for NeoCP, `abi_<name>` for the Reader.
 
-Four further tools are provided by the unified layer itself rather than by a backend: `unified_status`,
+The unified layer provides six additional tools including `monitor_status`, `unified_status`, `audition_section`,
 `reader_mixer_page`, `reader_mix_batch` and `plugin_parameter_batch`. They are not counted among the 187 routes.
 
 ## Not available on Nuendo 13
 
-36 of the 187 routes are marked unavailable, for three reasons:
+The route table marks 36 Reader routes unavailable. The server also blocks the Reader transport alias, physical MIDI paging and NeoCP track creation. These 39 entries remain discoverable so clients can explain the limits.
 
 1. **No project-plugin host.** Nuendo 13 lacks the `IProjectPluginHost` architecture that Cubase 16 has, so
    export and render paths (`export_mix`, `export_delivery`, `render_contexts`) and several analysis tools
@@ -103,7 +105,7 @@ MCP-compatible local agent
 owns the NeoCP instance in-process; keep one service instance so Nuendo and the client share the same virtual
 MIDI ports.
 
-**Reader route.** The launcher sets up the Reader environment in Nuendo. Once the project loads the plug-in,
+**Reader route.** The login item (or the manual launcher) sets up the Reader environment in Nuendo. Once the project loads the plug-in,
 the unified service can read project data over HTTP on `127.0.0.1:7728`. Stereo Out is the usual insert
 location. MCP clients connect to the unified service through `run.command`.
 
@@ -114,7 +116,7 @@ applies the access policy.
 
 - Host: Nuendo 13 on macOS (Apple silicon).
 - NeoCP runtime: 1.3.4.
-- Route configuration: version **1.6.5** (`routes.json`, 187 routes).
+- Route configuration: version **1.7.0** (`routes.json`, 187 routes).
 - Reader identity: plug-in display name **Nuendo MCP Reader**, factory vendor **KY audio**.
 - The VST3 binary is not included. Build instructions and the modification record are in
   [UPSTREAM.md](UPSTREAM.md).
@@ -122,6 +124,31 @@ applies the access policy.
 The patch and route metadata use the canonical name now. A plug-in already installed on a Mac keeps its
 existing name until the VST3 is rebuilt, packaged with the identity described in [UPSTREAM.md](UPSTREAM.md),
 installed and rescanned by Nuendo.
+
+## Check a session and hear the mix
+
+With the local server connected, ask the agent to call `unified_status(expected_name="Song")`.
+Match the exact project name, inspect `session.issues`, and check both access modes.
+A live MIDI reply and an identified Reader project do not establish that audio is present.
+
+Route a stereo copy of the mix to **BlackHole 2ch** and retain a separate speaker or headphone path.
+Use seconds on the primary ruler. Stop playback, recording and cycle, and disarm automation Write.
+Choose a passage containing music. In assist mode call `audition_section` with the current project ID.
+
+```json
+{"project_id":"<id from backends.reader.project>","position":"0:00:28.000","seconds":4,"include_audio":true}
+```
+
+This starts audible playback and returns per-channel levels. When signal checks pass,
+`include_audio` sends stereo WAV data to your MCP client. Only enable it if sharing that passage
+with your client is appropriate. The default is metrics only. Capture lasts 1–15 seconds.
+Check `audio_verified` and `restored_cursor`. A signal check cannot certify the physical monitor path.
+Silence, a missing channel or full scale need investigation before mixing.
+
+If the agent has no MCP tools, run `./run.command --doctor "Song"` in the checkout.
+It checks the runtime, owner lock, Reader and audio device without starting MIDI or playback.
+An owner lock does not prove the agent received its tools. Refresh the client's tool list and
+reuse the existing server. The doctor cannot check MIDI or audio signal. See [agent workflow](Agent接入.md).
 
 ## Quick start
 
@@ -134,8 +161,8 @@ insert and troubleshooting — see [GETTING-STARTED.md](GETTING-STARTED.md).
 2. Build and install the Reader VST3 once, as described in [UPSTREAM.md](UPSTREAM.md). The upstream
    submodule `third_party/vst3sdk` must be fetched first, otherwise CMake will not configure. Nuendo must
    then list the plug-in as **`Nuendo MCP Reader`** under vendor **KY audio**.
-3. With Nuendo closed, double-click `启动Nuendo-Reader.command`, then create or open a project in Nuendo.
-   The launcher also accepts an existing project's absolute `.npr` path as its only argument.
+3. Run `./reader-login.command install` **once**. The login item sets `NUENDO_MCP_INSERT=1` and `NUENDO_MCP_ACCESS=observe` for new GUI applications in your login session, so you can open Nuendo directly from the Dock or Finder — **no launch command is needed on subsequent sessions**. It starts neither Nuendo nor MCP and preserves existing authorizations. Check with `./reader-login.command status` or remove with `./reader-login.command uninstall`. Running applications retain their original environment.
+   Only if you did not install the login item, quit Nuendo and double-click `启动Nuendo-Reader.command` as a fallback; it also accepts an existing project's absolute `.npr` path as its only argument.
 4. On Stereo Out, pick a free insert slot, search for **Nuendo MCP Reader** and enable it. If the project
    or template already contains the Reader, use that instance. Saving the project preserves the insert.
 5. Configure the local MCP client to launch `run.command` as its stdio server. Reuse the current connection
@@ -143,14 +170,16 @@ insert and troubleshooting — see [GETTING-STARTED.md](GETTING-STARTED.md).
 6. Ask the assistant to call `unified_status`, confirm both backends report `connected: true`, and check
    the project name reported by the Reader. Read back the plug-in and slot with `get_inserts(track="Stereo Out")`.
 
-Steps 3 and 4 cannot be delegated to an agent. The launcher refuses to run while Nuendo is open, and the
-first Reader instance has to be placed by hand because every Reader tool is provided by the plug-in itself.
+If Nuendo is already running, the manual launcher only runs the doctor. It leaves the open project untouched.
+Insert the first Reader manually so its tools become available.
 
 **Switching projects in the same Nuendo session:** Create or open the target project in Nuendo, check its
-Reader insert and verify the active project name. Run the launcher once per Nuendo session.
+Reader insert and verify the active project name. No command needs to be rerun.
 
-If NeoCP connects but the Reader reports `Connection refused`, check the project's Reader insert. If you
-started Nuendo normally from the Dock or Finder, save the project, quit Nuendo and resume at step 3.
+If NeoCP connects but the Reader reports `Connection refused`, check the project's Reader insert, then
+`./reader-login.command status` and whether Nuendo was launched before installation. A running Nuendo keeps
+its old environment; save and quit, then reopen from the Dock with the login item active (or use the manual
+launcher as a fallback).
 
 ## Safety and known limits
 
@@ -179,16 +208,16 @@ source — the compiled VST3 and local credentials are intentionally not part of
 
 ```bash
 # The suite imports the mcp SDK, so use an interpreter that has it. The NeoCP tool venv qualifies:
-~/.local/share/uv/tools/neocp/bin/python -B -m unittest discover -s . -p 'test_*.py'   # 36 tests
+~/.local/share/uv/tools/neocp/bin/python -B -m unittest discover -s . -p 'test_*.py'
 ```
 
-Tests use mocked backends plus recorded local samples, so no Nuendo host is required. A bare `python3`
+Tests use simulated backends and generated samples, so no Nuendo host is required. A bare `python3`
 without the `mcp` package fails at import rather than reporting a real defect. Test data and historical
 builds stay outside this repository.
 
 ## Acknowledgements
 
-This project would not exist without two open-source projects, both of which deserve the credit:
+This project depends on three open-source projects, all of which deserve the credit:
 
 - **[cubase-mcp](https://github.com/johannhartmann/cubase-mcp)** by
   [@johannhartmann](https://github.com/johannhartmann) — Apache License 2.0. The Reader plug-in is a modified
@@ -197,6 +226,11 @@ This project would not exist without two open-source projects, both of which des
   [patches/nuendo13-reader.patch](patches).
 - **[NeoCP](https://github.com/neox69/NeoCP)** by [@neox69](https://github.com/neox69) — MIT License. Used as an
   unmodified runtime dependency; it provides the MIDI Remote route that makes stable host writes possible.
+- **[BlackHole](https://github.com/ExistentialAudio/BlackHole)** by
+  [Existential Audio Inc.](https://existentialaudio.com/) — source under GNU GPL v3.0; official compiled
+  binaries and installers are copyrighted by Existential Audio Inc. and the BlackHole name and branding are
+  trademarks. Installed separately by the user; no BlackHole binary is distributed here. It provides the
+  virtual audio device used by `audition_section` and the optional stereo monitor.
 
 Thanks also to Steinberg for the MIDI Remote API that makes the supported half of this possible.
 
@@ -204,3 +238,11 @@ Thanks also to Steinberg for the MIDI Remote API that makes the supported half o
 
 Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party attribution and trademark
 statements are recorded there and in [UPSTREAM.md](UPSTREAM.md).
+
+## Optional stereo monitor · 1.7.0
+
+Use [BlackHole 2ch](https://github.com/ExistentialAudio/BlackHole) to share a stereo mix between the agent and your speakers. The MIDI and Reader controls work independently of the monitor. Install BlackHole separately. Route Nuendo Stereo Out to BlackHole channels 1 and 2. Select physical speakers or a USB interface as the macOS output. Avoid a second monitoring path.
+
+With playback stopped, run `./monitor.command install` once. This installs a per-user login service that follows the default output even when the MCP client is closed. Check `./monitor.command status` or ask the agent for `monitor_status`. Use `./monitor.command stop` to stop until login and `./monitor.command start` to resume. [Setup, recovery, privacy and removal](GETTING-STARTED.md#monitor-170).
+
+The monitor reports submitted samples and software latency estimates. Physical speaker volume and end-to-end latency require separate confirmation. A running monitor can carry silence.

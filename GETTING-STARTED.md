@@ -17,7 +17,7 @@ assistant can read the project you have open. Expect 20–40 minutes, most of it
 | Write the MCP client config, create the permission file | Yes |
 | Install and license Nuendo 13 | **No** — commercial software, human required |
 | Import and enable NeoCP in the MIDI Remote Manager | **No** — GUI operation |
-| Run the launcher with Nuendo closed | **No** — needs the local session and GUI launch |
+| Install the per-user login item (`reader-login.command install`) | **Yes** from a local shell; afterwards Dock launches need no command |
 | Place the first Reader instance on Stereo Out | **No** — see below |
 
 The last one cannot be avoided. Every Reader tool is provided by the plug-in itself, so before the plug-in
@@ -67,6 +67,7 @@ cd cubase-mcp-1.0.2
 git init
 git remote add origin https://github.com/johannhartmann/cubase-mcp.git
 git fetch --depth 1 origin v1.0.2
+git read-tree FETCH_HEAD
 git submodule update --init --recursive
 ```
 
@@ -185,7 +186,7 @@ mistaken for a complete install.
 2. Confirm the runtime works:
 
    ```bash
-   ~/.local/share/uv/tools/neocp/bin/python -c "import neocp, mcp; print('ok')"
+   ~/.local/share/uv/tools/neocp/bin/python -c "import neocp, mcp.server.mcpserver; from importlib.metadata import version; print(version('mcp'))"
    ```
 
    If your path differs, point `NUENDO_UNIFIED_PYTHON` at an interpreter that has `neocp` and `mcp`.
@@ -197,25 +198,31 @@ mistaken for a complete install.
 
 ---
 
-## 8. Launch Nuendo
+## 8. Launch Nuendo — no command needed
 
-Quit Nuendo first, then run the launcher:
+Run `./reader-login.command install` **once**. The login item sets `NUENDO_MCP_INSERT=1` and
+`NUENDO_MCP_ACCESS=observe` for new GUI applications in your login session, so **opening Nuendo from the Dock
+or Finder is all you need from then on** — no launch command per session. It starts neither Nuendo nor MCP and
+preserves existing authorizations. Check with `./reader-login.command status` or remove with
+`./reader-login.command uninstall`. Running applications retain their original environment, so quit and
+reopen Nuendo after installing.
+
+For stereo capture, select BlackHole 2ch in Nuendo and route Stereo Out to channels 1 and 2. Select physical
+speakers or a USB interface as the macOS output. Simultaneous monitoring needs a separate monitor bridge or
+multi-output setup. Save routing and the Reader insert in a project template for reuse.
+
+**Fallback only — when the login item is not installed:** quit Nuendo first and run
 
 ```bash
 ./启动Nuendo-Reader.command
 ```
 
-The script does four things: it refuses to run while Nuendo is open, exports `NUENDO_MCP_ACCESS=observe`,
+If Nuendo is running, the launcher only checks the current session. Otherwise it exports `NUENDO_MCP_ACCESS=observe`,
 `NUENDO_MCP_INSERT=1` and `NUENDO_READER_PORT=7728`, then starts `/Applications/Nuendo 13.app` with those
 variables. The log is at `~/Library/Logs/NuendoReaderLaunch.log`.
 
-It also accepts a single absolute `.npr` path, to open that project directly.
-
-**Run it once per Nuendo session.** Switching projects inside one session needs no rerun — just open the
-other project.
-
-Launching Nuendo normally from the Dock or Finder skips these variables and the Reader cannot connect. That
-is the most common cause of `Connection refused`.
+It also accepts a single absolute `.npr` path, to open that project directly. With the manual launcher, run
+it once per Nuendo session; switching projects inside one session needs no rerun.
 
 ---
 
@@ -265,7 +272,7 @@ confusion:
 | Gate | Read from | Effective value |
 |---|---|---|
 | Unified layer | `NUENDO_UNIFIED_ACCESS` in `server.py` | `observe` when `server.py` runs directly; `assist` when launched through `run.command` |
-| Reader side | the plug-in's `access.json` and `NUENDO_MCP_ACCESS` | `observe` as set by the launcher; `full` when both are absent |
+| Reader side | the plug-in's `access.json` and `NUENDO_MCP_ACCESS` | `observe` as set by the login item (or manual launcher); `full` when both are absent |
 
 The classic symptom: the unified layer allows a write tool, and the Reader side refuses it anyway, because
 the two gates sit at different levels. Check both when diagnosing.
@@ -286,8 +293,9 @@ in …access.json; no tool writes that file." Do not wait for it to appear. Fiel
 
 Behaviour, verified against the source:
 
-- With **no file**, the default level is `full`, which is upstream's default. The launcher pins
-  `NUENDO_MCP_ACCESS=observe` to hold the fallback at read-only, which is exactly why that line matters.
+- With **no file**, the default level is `full`, which is upstream's default. The login item (or manual
+  launcher) pins `NUENDO_MCP_ACCESS=observe` to hold the fallback at read-only, which is exactly why that
+  line matters.
 - If the file exists but is **malformed JSON**, the level drops to `observe` rather than opening up.
 - A client naming itself can only **lower** its level. Raising it requires the key the file holds for that
   name — otherwise any client could call itself `claude-code` and inherit its rights.
@@ -328,7 +336,7 @@ Also: physical MIDI bank paging is disabled. Use `reader_mixer_page` for project
 | `patch` reports `Reversed ... detected` | Already applied, or base is not 1.0.2 | Start from a clean upstream tree |
 | Build succeeds but Nuendo does not list the plug-in | Not rescanned, not re-signed, or bundle not renamed | Redo step 5, then rescan |
 | `codesign --verify` fails | New executable inside an old signature | Remove `_CodeSignature` and re-sign |
-| Reader reports `Connection refused` | No Reader insert, or Nuendo was started from the Dock | Check the slot; save, quit, relaunch via the script |
+| Reader reports `Connection refused` | No Reader insert, or Nuendo was started before the login item | Check the slot; save, quit, reopen from the Dock with the login item active (or use the manual launcher) |
 | NeoCP connects but every tool is refused | Access level is `observe` | Change the permission file or environment |
 | Key is sent but the Reader still refuses | Access is not `assist`/`full`, or `clients.nuendo-unified` holds another level | Check all three values |
 | Two clients connected, behaviour is scrambled | Two unified service instances | Keep one, disconnect the rest |
@@ -338,7 +346,7 @@ The unit tests need no host and can isolate Python-side problems. They import th
 interpreter without it fails at import rather than reporting a real defect:
 
 ```bash
-~/.local/share/uv/tools/neocp/bin/python -B -m unittest discover -s . -p 'test_*.py'    # 36 tests
+~/.local/share/uv/tools/neocp/bin/python -B -m unittest discover -s . -p 'test_*.py'
 ```
 
 ---
@@ -368,3 +376,17 @@ entry disappears.
 - No VST3 binary and no third-party binaries are distributed in this repository.
 - This project is not affiliated with, endorsed by or supported by Steinberg, Yamaha or the upstream
   authors.
+
+## Monitor 1.7.0
+
+1. Use the Python environment from step 7 with the dependencies in `pyproject.toml`, including NumPy and sounddevice. Set `NUENDO_UNIFIED_PYTHON` if needed. Install BlackHole 2ch and grant audio input access to the relevant host if prompted.
+2. Stop playback and lower the listening volume. Select BlackHole 2ch in Nuendo and a physical stereo output in macOS. A default output containing BlackHole is rejected to prevent feedback. Keep other apps off BlackHole because the entire bus is forwarded.
+3. Run `./monitor.command install`. It copies the standalone monitor into `~/Library/Application Support/MixFormGod` and registers `~/Library/LaunchAgents/com.mixformgod.blackhole-monitor.plist`. Re-run after updates. It uses no MIDI ports. To remove it, stop with `./monitor.command stop` and remove that plist and the specific monitor files (blackhole_monitor.py, monitor.json, monitor.lock) from the support directory.
+4. Check `./monitor.command status` twice. Frames should increase. Reload the single MCP client after upgrading. Check `unified_status.session.monitor` or `monitor_status`. For authorized playback use `audition_section` and compare audio_verified, monitor.advanced, recent_input_and_submission and new_buffer_errors. The timestamps cover nearby half-second windows and do not identify the source. The monitor stores only the latest local telemetry, including output name, levels and timestamps, with no audio files.
+5. A missing service reports not_detected. A heartbeat older than four seconds reports stale. Check login items and the output device. A callback gap over two seconds or four consecutive unhealthy polling windows triggers stream recovery with backoff. A failed active configuration falls back to larger buffers. Device and rate changes reopen the stream with a 20 ms fade-in. Check stream_latency_ms for the input and output estimates. If recovery persists, stop and start the monitor with playback stopped. Never start a second MCP server to repair monitoring.
+
+### Sample rates and latency
+
+Keep the project and BlackHole at the same rate. The monitor follows the physical output rate. A 96 kHz project can therefore use a 48 kHz speaker path while the agent captures the original 96 kHz bus. The monitor requests a 5 ms buffer for matching rates and 10 ms for conversion. These requests do not specify the actual round trip. Check `block_frames`, `stream_latency_ms` and changes in `buffer_errors` during steady playback. Stop before switching rates, wait for `input_hz` to match and confirm frames continue increasing before auditioning. Record error counts before and after the switch separately from playback.
+
+`audition_section` opens a short-lived, input-only Core Audio process before starting transport. It uses BlackHole by name, sends stereo samples back through a private pipe and opens no MIDI ports. When the input is unavailable, playback is cancelled. A rate change during capture invalidates the result. No separate MCP server is required.

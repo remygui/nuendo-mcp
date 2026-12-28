@@ -27,5 +27,12 @@ Nuendo 13. The list of modified files is in UPSTREAM.md.
 NeoCP (https://github.com/neox69/NeoCP) is used as an unmodified runtime dependency.
 Copyright (c) 2026 neox69. MIT License.
 
+BlackHole (https://github.com/ExistentialAudio/BlackHole) is an optional, separately installed virtual audio
+device used by audition_section and the stereo monitor. Its source code is licensed under GNU General Public
+License v3.0; Copyright (c) 2019-2026 Existential Audio Inc. Official compiled binaries and installers are
+Copyright (c) 2019-2026 Existential Audio Inc., all rights reserved. The BlackHole name, logo, package design,
+artwork and trademarks are the property of Existential Audio Inc. No BlackHole binary is distributed with this
+repository.
+
 This project is not affiliated with, endorsed by or supported by Johann-Peter Hartmann, neox69,
-Steinberg Media Technologies GmbH or Yamaha.
+Existential Audio Inc., Steinberg Media Technologies GmbH or Yamaha.

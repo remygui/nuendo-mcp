@@ -5,21 +5,33 @@ import unittest
 import mcp.server.mcpserver
 from unittest.mock import patch, Mock
 from types import ModuleType, SimpleNamespace
-from collections import defaultdict
 import importlib.util
+import ast
+import inspect
+from importlib.metadata import distribution
+from functools import lru_cache
 from pathlib import Path
 
 
-def fake(track=None, normalized=None, level_db=None, value=None, display=None,
-         gain_db=None, on=None, send_slot=None):
-    raise AssertionError("Unexpected NeoCP call")
+@lru_cache
+def signatures():
+    # Read installed signatures without importing NeoCP or opening MIDI ports.
+    source = distribution("neocp").locate_file("neocp/server.py").read_text()
+    return {node.name: [a.arg for a in node.args.args + node.args.kwonlyargs]
+            for node in ast.parse(source).body if isinstance(node, ast.FunctionDef)}
 
 
 def load_server(mock_dispatch=True):
     spec = importlib.util.spec_from_file_location("offline_server", Path(__file__).with_name("server.py"))
     mod = importlib.util.module_from_spec(spec)
     neo = ModuleType("neocp")
-    tools = defaultdict(lambda: SimpleNamespace(fn=fake, description="stub"))
+    tools = {}
+    for name, params in signatures().items():
+        def stub(**kw):
+            raise AssertionError("Unexpected NeoCP call")
+        stub.__signature__ = inspect.Signature(
+            inspect.Parameter(p, inspect.Parameter.KEYWORD_ONLY) for p in params)
+        tools[name] = SimpleNamespace(fn=stub, description="stub")
     neo.server = SimpleNamespace(CubaseBridge=type("OfflineBridge", (), {}), mcp=SimpleNamespace(_tool_manager=SimpleNamespace(_tools=tools)))
     with patch("logging.FileHandler"), patch("logging.basicConfig"), patch.dict("sys.modules", {"neocp": neo, "neocp.server": neo.server}), \
          patch.dict(os.environ, NUENDO_UNIFIED_LOG=os.devnull):

@@ -18,7 +18,9 @@ import os
 import sys
 import time
 import threading
-import urllib.request
+from reader_client import ReaderClient, local_key
+import session_audio
+import blackhole_monitor
 from pathlib import Path
 from batch_timing import Timings
 from typing import Any, Dict, List, Optional
@@ -45,103 +47,10 @@ mcp = MCPServer("Nuendo Unified MCP", instructions=(
     "* Nuendo MCP Reader (VST3 ABI, HTTP 7728): deep reads and analysis — project overview, notes, "
     "markers, chords, automation reads, 995-effect plug-in catalogue, channel strip, audio analysis.\n"
     "Four colliding names default to NeoCP; explicit aliases nc_<name> and abi_<name> select a backend.\n"
-    "Call unified_status first to see backend health and the current access gate."
+    "Call unified_status first. Use audition_section with the returned project ID for verified BlackHole playback."
 ))
 
 # --------------------------------------------------------------------------- Reader HTTP client
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-def local_key(path, access, url, legacy_path=None):
-    if access not in ('assist','full') or url != 'http://127.0.0.1:7728/mcp':
-        return None
-    paths = [Path(path)]
-    if legacy_path is not None:
-        paths.append(Path(legacy_path))
-    for candidate in paths:
-        try:
-            with open(candidate, opener=lambda name, flags: os.open(name, flags | os.O_NOFOLLOW)) as f:
-                info = os.fstat(f.fileno())
-                if info.st_uid != os.getuid() or info.st_mode & 0o077:
-                    continue
-                policy = json.load(f)
-            if policy['clients']['nuendo-unified'] != 'assist':
-                continue
-            key = policy['keys']['nuendo-unified']
-            if isinstance(key,str) and len(key)>=16:
-                return key
-        except (OSError,ValueError,KeyError,TypeError):
-            continue
-    return None
-
-
-class ReaderClient:
-    def __init__(self, url: str):
-        self.url = url
-        self.local_key = None
-        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect())
-        self.sid: Optional[str] = None
-        self.req_id = 0
-
-    def _post(self, method: str, params: Optional[dict] = None, notify: bool = False) -> Optional[dict]:
-        self.req_id += 1
-        body: Dict[str, Any] = {"jsonrpc": "2.0", "method": method}
-        if params is not None:
-            body["params"] = params
-        if not notify:
-            body["id"] = self.req_id
-        data = json.dumps(body).encode()
-        req = urllib.request.Request(self.url, data=data, method="POST")
-        req.add_header("Content-Type", "application/json")
-        req.add_header("Accept", "application/json, text/event-stream")
-        reader_key = (self.local_key or os.environ.get("NUENDO_MCP_KEY")
-                      or os.environ.get("CUBASE_MCP_KEY"))
-        if reader_key:
-            req.add_header("X-Nuendo-MCP-Key", reader_key)
-            # Keep the old header during the Reader binary transition.
-            req.add_header("X-Cubase-MCP-Key", reader_key)
-        if self.sid:
-            req.add_header("Mcp-Session-Id", self.sid)
-        with self.opener.open(req, timeout=120) as resp:
-            if resp.headers.get("Mcp-Session-Id"):
-                self.sid = resp.headers["Mcp-Session-Id"]
-            raw = resp.read().decode()
-        if not raw.strip():
-            return None
-        if raw.lstrip().startswith("event:") or "data:" in raw[:64]:
-            items = [json.loads(line[5:].strip()) for line in raw.splitlines() if line.startswith("data:")]
-            return items[-1] if items else None
-        return json.loads(raw)
-
-    def ensure(self):
-        if self.sid is None:
-            self._post("initialize", {
-                "protocolVersion": "2025-06-18", "capabilities": {},
-                "clientInfo": {"name": "nuendo-unified", "version": "1.0"},
-            })
-            self._post("notifications/initialized", {}, notify=True)
-
-    def call(self, name: str, args: dict) -> str:
-        try:
-            self.ensure()
-            r = self._post("tools/call", {"name": name, "arguments": args})
-        except (OSError, ValueError):
-            # A restarted Reader has a new session. Never replay a possibly committed write.
-            self.sid = None
-            raise
-        if not r:
-            return json.dumps({"error": "empty response from Reader"}, ensure_ascii=False)
-        if "error" in r:
-            return json.dumps(r["error"], ensure_ascii=False)
-        res = r.get("result", {})
-        content = res.get("content") or []
-        if res.get("isError"):
-            return content[0].get("text", "Reader error") if content else "Reader error"
-        if content:
-            return content[0].get("text", "")
-        return json.dumps(res, ensure_ascii=False)
 
 READER = ReaderClient(READER_URL)
 
@@ -247,7 +156,19 @@ def _dispatch(backend: str, name: str, args: dict) -> str:
         if backend == "neocp":
             tool = NEOCP.mcp._tool_manager._tools[name]
             kwargs = {k: v for k, v in args.items() if v is not None}
+            if name in ("listen", "listen_to_cubase") and not kwargs.get("device"):
+                from neocp.capture import list_input_devices
+                configured = os.environ.get("NEOCP_LISTEN_DEVICE") or session_audio.DEVICE
+                inputs = [d for d in list_input_devices() if d["name"] == configured
+                          and d["looks_like_loopback"]]
+                if len(inputs) != 1:
+                    raise ValueError("Specify an exact loopback device. No default microphone fallback.")
+                kwargs["device"] = str(inputs[0]["id"])
             result = tool.fn(**kwargs)
+            if name in ("transport", "set_position"):
+                initial = json.loads(result) if isinstance(result, str) else result
+                result = session_audio.transport_echo(
+                    name, kwargs, initial, lambda: json.loads(_dispatch("neocp", "get_transport_state", {})))
             # NeoCP's @tool wrapper serializes dictionaries, including errors.
             if name in ("set_send", "set_plugin_parameter") and isinstance(result, str):
                 try:
@@ -374,17 +295,29 @@ for name, route in sorted(ROUTES["routes"].items()):
         _register(alias, backend, route, adoc, ap, target_name=name)
 
 
-def _neocp_status_with_warmup(retries: int = 3) -> Dict[str, Any]:
+def _neocp_status_with_warmup(retries: int = 2) -> Dict[str, Any]:
     """NeoCP opens CoreMIDI virtual ports lazily; Nuendo needs ~4s to bind on first call."""
     last: Dict[str, Any] = {}
     for i in range(retries):
-        raw = NEOCP.mcp._tool_manager._tools["connection_status"].fn()
         try:
+            raw = NEOCP.mcp._tool_manager._tools["connection_status"].fn()
             d = json.loads(raw) if isinstance(raw, str) else dict(raw)
-        except Exception:
-            d = {"error": str(raw)[:300]}
-        if d.get("connected"):
-            return d
+        except Exception as exc:
+            d = {"error": str(exc)[:300]}
+        if d.get("connected") and d.get("controls"):
+            try:
+                bridge = NEOCP.bridge()
+                with bridge.op_lock:
+                    if not bridge.request("ping", timeout=1.2).get("pong"):
+                        raise RuntimeError("MIDI bridge did not return pong")
+                return d
+            except Exception as exc:
+                d = {"connected": False, "error": str(exc)}
+                if i + 1 < retries:
+                    # Ensure reconnects the same bridge on the next status call.
+                    bridge = getattr(NEOCP, "_bridge", None)
+                    if bridge is not None:
+                        bridge.connected = False
         last = d
         if i + 1 < retries:
             time.sleep(2)
@@ -485,9 +418,9 @@ def reader_mixer_page(page: int = 0, size: int = 32, expected_layout: Optional[s
 
 
 @mcp.tool(name="unified_status", description=(
-    "Health of both Nuendo backends, active access gate, and routing summary. Call first."
+    "Call first. Pass expected_name for exact project check. See session for transport, access and loopback readiness."
 ))
-def unified_status() -> str:
+def unified_status(expected_name: Optional[str] = None) -> str:
     out: Dict[str, Any] = {
         "access": ACCESS,
         "reader_url": READER_URL,
@@ -516,7 +449,81 @@ def unified_status() -> str:
         out["backends"]["reader"] = json.loads(READER.call("cubase_status", {}))
     except Exception as e:
         out["backends"]["reader"] = {"error": f"{type(e).__name__}: {e}"}
+    neo = out["backends"]["neocp"]
+    reader = out["backends"]["reader"]
+    if not isinstance(reader, dict):
+        reader = {"error": "Invalid status response"}
+        out["backends"]["reader"] = reader
+    try:
+        device = session_audio.loopback()
+    except Exception as exc:
+        device = {"error": str(exc)}
+    state = {}
+    if neo.get("connected") and neo.get("controls"):
+        try:
+            state = _session_call("get_transport_state", {})
+        except Exception as exc:
+            state = {"error": str(exc)}
+    out["session"] = session_audio.inspect_session(
+        neo, reader, state, device, ACCESS, expected_name)
+    out["session"]["server_dir"] = HERE.name
+    out["session"]["monitor"] = blackhole_monitor.snapshot()
+    session = out["session"]
+    if session["issues"] and any(i in session["issues"] for i in
+                                 ("HOST_BUSY","NO_ACTIVE_PROJECT","READER_OFFLINE","PROJECT_MISMATCH")):
+        session["next"] = "Check the active project, Reader insert and startup script. Do not start another server."
+    elif "MIDI_OFFLINE" in session["issues"]:
+        session["next"] = "Check MIDI Remote Bridge ports. Use the existing owner."
+    elif not session["ready_to_audition"]:
+        session["next"] = "Check transport, access and BlackHole input."
+    else:
+        session["next"] = "Use audition_section on a non-silent passage before judging audio."
     return json.dumps(out, ensure_ascii=False, default=str)
+
+
+def _session_call(name, args):
+    route = ROUTES["routes"][name]
+    _gate(name, route, route["backend"], args)
+    result = json.loads(_dispatch(route["backend"], name, args))
+    if not isinstance(result, dict) or "error" in result:
+        raise RuntimeError(str(result)[:300])
+    return result
+
+
+@mcp.tool(name="monitor_status", description="Read the optional stereo monitor heartbeat, levels, routing, buffer errors and reported latency. Does not start playback or prove speaker audibility.")
+def monitor_status() -> str:
+    return json.dumps(blackhole_monitor.snapshot(), ensure_ascii=False)
+
+
+@mcp.tool(name="audition_section", description=(
+    "Play 1–15 s from H:MM:SS.mmm in a stopped project. Exact project_id from unified_status. "
+    "BlackHole 2ch only. Returns verified signal levels and optional inline stereo WAV; "
+    "never records a microphone. Check audio_verified and restored_cursor."))
+def audition_section(project_id: str, position: str, seconds: float = 5.0, include_audio: bool = False):
+    from mcp.server.mcpserver.utilities.types import Audio
+    if ACCESS not in ("assist", "full"):
+        return json.dumps({"error": "observe mode blocks playback", "audio_verified": False})
+    def play():
+        try:
+            health = _neocp_status_with_warmup()
+            if not (health.get("connected") and health.get("controls")):
+                raise RuntimeError("MIDI bridge not responding")
+            def status():
+                return _session_call("cubase_status", {})
+            before = blackhole_monitor.snapshot()
+            report, samples = session_audio.audition(
+                project_id, position, seconds, status, _session_call)
+            report["monitor"] = session_audio.compare_monitor(before, blackhole_monitor.snapshot())
+            if report.get("signal_issue"):
+                report["hint"] = "Check Stereo Out routing to BlackHole 2ch and choose a non-silent passage."
+            text = json.dumps(report, ensure_ascii=False)
+            if include_audio and report["audio_verified"]:
+                return [text, Audio(data=session_audio.wav_bytes(samples, report["sample_rate"]), format="wav")]
+            return text
+        except Exception as exc:
+            return json.dumps({"error": str(exc), "audio_verified": False,
+                               "hint": "Check transport and cursor before retrying."})
+    return _exclusive_write(play)
 
 
 def main() -> None:

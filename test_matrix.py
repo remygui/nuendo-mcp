@@ -25,7 +25,7 @@ def matrix():
                 else:
                     s._dispatch.assert_called_once_with(backend,name,args)
             rows[key] = (backend,'blocked' if blocked else 'read' if route['read_only'] else 'control')
-    if set(tools) != set(rows)|{'unified_status','reader_mixer_page','reader_mix_batch','plugin_parameter_batch'}:
+    if set(tools) != set(rows)|{'monitor_status','audition_section','unified_status','reader_mixer_page','reader_mix_batch','plugin_parameter_batch'}:
         raise AssertionError('registry drift')
     return rows
 
